@@ -14,20 +14,12 @@ class KSPPM_Settings {
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'add_menu' ), 9 );
 		add_action( 'admin_init', array( __CLASS__, 'register_settings' ) );
-		add_action( 'admin_init', array( __CLASS__, 'maybe_flush_rewrite' ) );
 		// 設定変更時に JSON-LD transient 全 flush
 		add_action( 'update_option_' . KSPPM_OPTION_KEY, array( 'KSPPM_Schema', 'flush_all_cache' ) );
 		add_action( 'add_option_' . KSPPM_OPTION_KEY, array( 'KSPPM_Schema', 'flush_all_cache' ) );
 		// admin-post.php 経由でフォーム保存を受ける
 		add_action( 'admin_post_ksppm_save', array( __CLASS__, 'handle_save' ) );
 		add_action( 'admin_post_ksppm_delete', array( __CLASS__, 'handle_delete' ) );
-	}
-
-	public static function maybe_flush_rewrite() {
-		if ( get_option( 'ksppm_needs_flush' ) ) {
-			flush_rewrite_rules();
-			delete_option( 'ksppm_needs_flush' );
-		}
 	}
 
 	public static function add_menu() {
@@ -127,7 +119,7 @@ class KSPPM_Settings {
 	}
 
 	public static function sanitize( $input ) {
-		// sanitize 冒頭で $prev を取得しないと url_prefix 履歴と flush_rewrite_rules 判定が破綻する
+		// 保存前の値。url_prefix の履歴と、権限の付け替えの判定に使う
 		$prev = get_option( KSPPM_OPTION_KEY, array() );
 
 		$out = array();
@@ -140,24 +132,9 @@ class KSPPM_Settings {
 		// (v0.0.18-beta): root_rewrite_enabled をホワイトリストに追加
 		// (未追加だと sanitize で wipe され永久 OFF 化される regression があった、code review)
 		$out['root_rewrite_enabled'] = isset( $input['root_rewrite_enabled'] ) ? 1 : 0;
-		// (F3): root_rewrite_enabled の変更時は rewrite を flush する。これが無いと OFF にしても
-		// 旧 root rewrite rule (^([^/]+)/?$) が rewrite_rules option に残り、bare /{slug}/ が
-		// query_var 経由で CPT 解決され opt-out が効かない (fallback_to_cpt の F3 ガードは二重防御)。
-		$prev_root = isset( $prev['root_rewrite_enabled'] ) ? (int) $prev['root_rewrite_enabled'] : 0;
-		if ( $prev_root !== (int) $out['root_rewrite_enabled'] ) {
-			static $flush_registered_root = false;
-			if ( ! $flush_registered_root ) {
-				$flush_registered_root = true;
-				add_action( 'shutdown', function () {
-					if ( function_exists( 'flush_rewrite_rules' ) ) {
-						flush_rewrite_rules( false );
-					}
-				} );
-			}
-		}
 
 		// (v0.0.20-beta): url_prefix サブディレクトリ
-		// バリデーション + 履歴保存 (301 redirect 用、最大 5 件) + 変更時 flush_rewrite_rules
+		// バリデーション + 履歴保存 (301 redirect 用、最大 5 件)
 		// prev も normalize 経由 (旧 DB 値が直書きで invalid な可能性に対する自己防御)
 		$prev_prefix_raw = isset( $prev['url_prefix'] ) ? (string) $prev['url_prefix'] : '';
 		$prev_prefix = KSPPM_CPT::normalize_url_prefix( $prev_prefix_raw );
@@ -200,10 +177,16 @@ class KSPPM_Settings {
 		if ( isset( $input['url_prefixes'] ) && is_array( $input['url_prefixes'] ) ) {
 			$clean    = array( $default_prefix );
 			$rejected = array();
+			$invalid  = array();
 			foreach ( $input['url_prefixes'] as $raw ) {
 				if ( ! is_scalar( $raw ) ) continue;
 				$n = KSPPM_CPT::normalize_url_prefix( (string) $raw );
-				if ( $n === '' ) continue;                 // 空行 / 不正文字 / 予約 slug は黙ってスキップ
+				if ( $n === '' ) {
+					// 空の行は飛ばす。使えない文字や、WordPress が使っている名前は、保存後に知らせる
+					$typed = sanitize_text_field( (string) $raw );
+					if ( $typed !== '' ) $invalid[] = $typed;
+					continue;
+				}
 				if ( $n === $default_prefix ) continue;     // profile は既に先頭
 				if ( in_array( $n, $clean, true ) ) continue; // 重複禁止
 				if ( self::prefix_collides_with_page( $n ) ) { // V4: 既存固定ページと同名は弾く
@@ -254,6 +237,19 @@ class KSPPM_Settings {
 				);
 			}
 
+			if ( ! empty( $invalid ) ) {
+				add_settings_error(
+					'ksppm_settings',
+					'ksppm_prefix_invalid',
+					sprintf(
+						/* translators: %s: prefix list */
+						__( '「%s」は登録できません。使える文字は半角英数と - _ / で、WordPress が使っている名前は選べません。', 'kashiwazaki-seo-profilepage-maker' ),
+						esc_html( implode( ', ', $invalid ) )
+					),
+					'error'
+				);
+			}
+
 			$clean = array_values( array_unique( $clean ) );
 			if ( count( $clean ) > $max_prefixes ) {
 				// M3: 上限超過時も default + 使用中 prefix は必ず保持し、それ以外を上限まで詰める。
@@ -272,32 +268,8 @@ class KSPPM_Settings {
 		// 移行フラグは保持 (移行は init の maybe_migrate_multiprefix が担当)
 		$out['multiprefix_migrated'] = ! empty( $prev['multiprefix_migrated'] ) ? 1 : 0;
 
-		// レジストリ変更時も flush_rewrite_rules (rewrite rule 数が変わるため)
-		if ( $prev_registry !== ( isset( $out['url_prefixes'] ) ? $out['url_prefixes'] : array() ) ) {
-			static $flush_registered_registry = false;
-			if ( ! $flush_registered_registry ) {
-				$flush_registered_registry = true;
-				add_action( 'shutdown', function () {
-					if ( function_exists( 'flush_rewrite_rules' ) ) {
-						flush_rewrite_rules( false );
-					}
-				} );
-			}
-		}
-
-		// prefix 変更時に flush_rewrite_rules を自動実行
-		// (sanitize_callback は WP 内部で複数回呼ばれることがあるため static flag で 1 回のみ登録)
-		if ( $prev_prefix !== $new_prefix ) {
-			static $flush_registered_prefix = false;
-			if ( ! $flush_registered_prefix ) {
-				$flush_registered_prefix = true;
-				add_action( 'shutdown', function () {
-					if ( function_exists( 'flush_rewrite_rules' ) ) {
-						flush_rewrite_rules( false );
-					}
-				} );
-			}
-		}
+		// URL 規則の作り直しはここでは行わない。この時点で登録済みなのは保存前の設定の規則なので、
+		// 次の表示の wp_loaded で KSPPM_CPT::sync_rewrite_rules() が新しい設定に合わせて作り直す。
 		// F06: show_nationality_default は UI も読み出しも存在しない dead store だったため削除。
 		//   per-profile の show_nationality は KSPPM_Fields 定義で default=1 となり独立して機能する。
 
@@ -307,8 +279,12 @@ class KSPPM_Settings {
 		$out['display_order_preset'] = isset( $input['display_order_preset'] ) && in_array( $input['display_order_preset'], $valid_preset, true ) ? $input['display_order_preset'] : 'default';
 		// v0.0.25-beta: SNS リンクで dashicon の隣に label を表示するか (default OFF = アイコンのみ)
 		$out['sns_show_label'] = isset( $input['sns_show_label'] ) ? 1 : 0;
+		// テーマの題名と同じ名前を重ねて出さない (新しく入れたサイトはオン、以前から使っているサイトはオフで始まる)
+		$out['hide_duplicate_name'] = isset( $input['hide_duplicate_name'] ) ? 1 : 0;
+		// プラグインの削除時に、入力したデータも消す (初期値オフ、uninstall.php が読む)
+		$out['delete_data_on_uninstall'] = isset( $input['delete_data_on_uninstall'] ) ? 1 : 0;
 
-		// post_type_behavior 変更時は CPT 再登録 + rewrite 再生成、custom 時は capability 付与
+		// post_type_behavior 変更時は、custom なら専用の権限を付け、それ以外なら外す
 		// ($prev は sanitize() 冒頭で取得済み、重複削除)
 		$prev_behavior = isset( $prev['post_type_behavior'] ) ? $prev['post_type_behavior'] : 'custom';
 		if ( $prev_behavior !== $out['post_type_behavior'] ) {
@@ -320,15 +296,6 @@ class KSPPM_Settings {
 				if ( method_exists( 'KSPPM_CPT', 'revoke_custom_capabilities' ) ) {
 					KSPPM_CPT::revoke_custom_capabilities();
 				}
-			}
-			static $flush_registered_behavior = false;
-			if ( ! $flush_registered_behavior ) {
-				$flush_registered_behavior = true;
-				add_action( 'shutdown', function () {
-					if ( function_exists( 'flush_rewrite_rules' ) ) {
-						flush_rewrite_rules( false );
-					}
-				} );
 			}
 		}
 
@@ -371,18 +338,13 @@ class KSPPM_Settings {
 	protected static function render_usage() {
 		self::render_header( 'usage' );
 		$home = home_url( '/' );
-		// F19: 実装に合わせて URL 例を動的生成 (url_prefix / root_rewrite_enabled の現設定値を反映)
-		$usage_settings   = get_option( KSPPM_OPTION_KEY, array() );
-		$usage_prefix     = KSPPM_CPT::get_url_prefix();
-		$usage_root_on    = ! empty( $usage_settings['root_rewrite_enabled'] );
-		$build_example_url = function ( $slug ) use ( $home, $usage_prefix, $usage_root_on ) {
-			if ( $usage_prefix !== '' ) {
-				return $home . trailingslashit( $usage_prefix ) . $slug . '/';
-			}
-			if ( $usage_root_on ) {
-				return $home . $slug . '/';
-			}
-			return $home . '?ksppm_profile=' . $slug;
+		// プロフィールは必ずどれかの URL プレフィックスの下で公開される。新しく作るときの初期値を例に使う。
+		$usage_prefix      = KSPPM_CPT::default_url_prefix();
+		$usage_pretty      = (bool) get_option( 'permalink_structure' );
+		$build_example_url = function ( $slug ) use ( $home, $usage_prefix, $usage_pretty ) {
+			return $usage_pretty
+				? $home . trailingslashit( $usage_prefix ) . $slug . '/'
+				: $home . '?ksppm_profile=' . $slug;
 		};
 		$toc = array(
 			'getting-started' => array( 'icon' => 'welcome-learn-more', 'label' => __( '基本的な使い方', 'kashiwazaki-seo-profilepage-maker' ) ),
@@ -429,16 +391,14 @@ class KSPPM_Settings {
 				// F19: 現設定値に応じて説明文と URL 例を切り替え
 				$example_url_a = $build_example_url( 'your-name' );
 				$example_url_b = $build_example_url( 'another-person' );
-				if ( $usage_prefix !== '' ) {
+				if ( $usage_pretty ) {
 					$url_intro = sprintf(
 						/* translators: %s: URL prefix (e.g. profile) */
-						esc_html__( '現在の設定では、プロフィールは URL プレフィックス「/%s/」配下で公開されます。', 'kashiwazaki-seo-profilepage-maker' ),
+						esc_html__( 'プロフィールは「/%s/」の下で公開されます。別の場所で公開したいときは、設定で URL プレフィックスを追加し、編集画面で選びます。', 'kashiwazaki-seo-profilepage-maker' ),
 						esc_html( $usage_prefix )
 					);
-				} elseif ( $usage_root_on ) {
-					$url_intro = esc_html__( '現在の設定では、プロフィールはルート直下の個別 URL で公開されます (固定ページと同じ階層)。', 'kashiwazaki-seo-profilepage-maker' );
 				} else {
-					$url_intro = esc_html__( '現在の設定では、プロフィールはクエリ URL (?ksppm_profile={slug}) で公開されます。設定画面で「URL プレフィックス」または「ルート URL 公開」を有効化するとクリーン URL になります。', 'kashiwazaki-seo-profilepage-maker' );
+					$url_intro = esc_html__( 'このサイトはパーマリンクが「基本」のため、プロフィールは下の形の URL で公開されます。「設定 → パーマリンク」で「基本」以外を選ぶと、/profile/ の下の URL になります。', 'kashiwazaki-seo-profilepage-maker' );
 				}
 				?>
 				<p><?php echo $url_intro; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped — esc_html__ で個別エスケープ済 ?></p>
@@ -446,7 +406,7 @@ class KSPPM_Settings {
 					<li><code class="ksppm-copyable" data-copy="<?php echo esc_attr( $example_url_a ); ?>"><?php echo esc_html( $example_url_a ); ?></code> <?php esc_html_e( '— プロフィールページ', 'kashiwazaki-seo-profilepage-maker' ); ?></li>
 					<li><code class="ksppm-copyable" data-copy="<?php echo esc_attr( $example_url_b ); ?>"><?php echo esc_html( $example_url_b ); ?></code> <?php esc_html_e( '— 別の人物のプロフィール', 'kashiwazaki-seo-profilepage-maker' ); ?></li>
 				</ul>
-				<p class="description"><?php esc_html_e( '※ WordPress の予約 slug (feed, wp-json, wp-sitemap.xml 等) や既存の固定ページ slug と重複する場合は、固定ページが優先されます。', 'kashiwazaki-seo-profilepage-maker' ); ?></p>
+				<p class="description"><?php esc_html_e( '※ feed や wp-json など、WordPress が使っている名前は URL スラッグに使えません。', 'kashiwazaki-seo-profilepage-maker' ); ?></p>
 			</section>
 
 			<section class="ksppm-usage-section" id="ksppm-usage-shortcodes">
@@ -458,8 +418,9 @@ class KSPPM_Settings {
 						<tr><td><code class="ksppm-copyable" data-copy="[kashiwazaki_profilepage]">[kashiwazaki_profilepage]</code></td><td><?php esc_html_e( 'メインプロフィール (設定で指定したもの、未指定なら最新) を全文表示', 'kashiwazaki-seo-profilepage-maker' ); ?></td></tr>
 						<tr><td><code class="ksppm-copyable" data-copy='[kashiwazaki_profilepage id="123"]'>[kashiwazaki_profilepage id="123"]</code></td><td><?php esc_html_e( 'ID 指定のプロフィールを表示', 'kashiwazaki-seo-profilepage-maker' ); ?></td></tr>
 						<tr><td><code class="ksppm-copyable" data-copy='[kashiwazaki_profilepage section="basic"]'>[kashiwazaki_profilepage section="basic"]</code></td><td><?php esc_html_e( '基本情報セクションのみ表示 (basic / career / expertise / works / tools / media / contact)', 'kashiwazaki-seo-profilepage-maker' ); ?></td></tr>
-						<tr><td><code class="ksppm-copyable" data-copy="[kashiwazaki_profile]">[kashiwazaki_profile]</code></td><td><?php esc_html_e( '同上 (短縮名エイリアス)', 'kashiwazaki-seo-profilepage-maker' ); ?></td></tr>
-					<tr><td><code class="ksppm-copyable" data-copy="[ksppm_profile]">[ksppm_profile]</code></td><td><?php esc_html_e( '同上 (汎用名エイリアス、v0.0.15-beta 以降)', 'kashiwazaki-seo-profilepage-maker' ); ?></td></tr>
+						<tr><td><code class="ksppm-copyable" data-copy='[kashiwazaki_profilepage layout="page7_like"]'>[kashiwazaki_profilepage layout="page7_like"]</code></td><td><?php esc_html_e( '動画・趣味を先に出す並び順で表示 (layout="default" なら標準の並び順。書かなければ設定の並び順)', 'kashiwazaki-seo-profilepage-maker' ); ?></td></tr>
+						<tr><td><code class="ksppm-copyable" data-copy="[kashiwazaki_profile]">[kashiwazaki_profile]</code></td><td><?php esc_html_e( '1 行目と同じ (短い書き方)', 'kashiwazaki-seo-profilepage-maker' ); ?></td></tr>
+						<tr><td><code class="ksppm-copyable" data-copy="[ksppm_profile]">[ksppm_profile]</code></td><td><?php esc_html_e( '1 行目と同じ (もう 1 つの書き方)', 'kashiwazaki-seo-profilepage-maker' ); ?></td></tr>
 					</tbody>
 				</table>
 			</section>
@@ -470,7 +431,7 @@ class KSPPM_Settings {
 				<ul class="ksppm-usage-list">
 					<li><strong>ProfilePage</strong> <?php esc_html_e( '— ページ自体の種別', 'kashiwazaki-seo-profilepage-maker' ); ?></li>
 					<li><strong>Person</strong> <?php esc_html_e( '— 人物情報 (氏名・職業・所属組織・SNS アカウント・受賞歴・出版書籍 等)', 'kashiwazaki-seo-profilepage-maker' ); ?></li>
-					<li><strong>BreadcrumbList</strong> <?php esc_html_e( '— パンくず (設定で ON/OFF 切替可能)', 'kashiwazaki-seo-profilepage-maker' ); ?></li>
+					<li><strong>BreadcrumbList</strong> <?php esc_html_e( '— パンくず (初期値はオフ。設定でオンにすると出ます)', 'kashiwazaki-seo-profilepage-maker' ); ?></li>
 					<li><strong>speakable</strong> <?php esc_html_e( '— AI 音声読み上げ用 (設定で ON/OFF 切替可能)', 'kashiwazaki-seo-profilepage-maker' ); ?></li>
 				</ul>
 				<p class="ksppm-usage-cta">
@@ -483,15 +444,17 @@ class KSPPM_Settings {
 				<ul class="ksppm-usage-list">
 					<li><strong><?php esc_html_e( '公開', 'kashiwazaki-seo-profilepage-maker' ); ?></strong> — <?php esc_html_e( '誰でも閲覧可能', 'kashiwazaki-seo-profilepage-maker' ); ?></li>
 					<li><strong><?php esc_html_e( '下書き', 'kashiwazaki-seo-profilepage-maker' ); ?></strong> — <?php esc_html_e( '編集権限のあるユーザーのみプレビュー可能', 'kashiwazaki-seo-profilepage-maker' ); ?></li>
-					<li><strong><?php esc_html_e( '非公開', 'kashiwazaki-seo-profilepage-maker' ); ?></strong> — <?php esc_html_e( '管理者と本人のみ閲覧可能', 'kashiwazaki-seo-profilepage-maker' ); ?></li>
+					<li><strong><?php esc_html_e( 'レビュー待ち', 'kashiwazaki-seo-profilepage-maker' ); ?></strong> — <?php esc_html_e( '編集権限のあるユーザーのみプレビュー可能 (公開する前の確認を待っている状態)', 'kashiwazaki-seo-profilepage-maker' ); ?></li>
+					<li><strong><?php esc_html_e( '非公開', 'kashiwazaki-seo-profilepage-maker' ); ?></strong> — <?php esc_html_e( '管理者・編集者と、作った本人だけ閲覧可能', 'kashiwazaki-seo-profilepage-maker' ); ?></li>
 				</ul>
 			</section>
 
 			<section class="ksppm-usage-section" id="ksppm-usage-privacy">
 				<h2><span class="dashicons dashicons-lock" aria-hidden="true"></span><?php esc_html_e( '個人情報の表示制御', 'kashiwazaki-seo-profilepage-maker' ); ?></h2>
-				<p><?php esc_html_e( '一部の項目は「公開する」チェックでフロントに出すかどうかを個別に制御できます。', 'kashiwazaki-seo-profilepage-maker' ); ?></p>
+				<p><?php esc_html_e( '一部の項目は、「公開する」のチェックで、公開ページと構造化データに出すかどうかを選べます。', 'kashiwazaki-seo-profilepage-maker' ); ?></p>
 				<ul class="ksppm-usage-list ksppm-usage-list--privacy">
-					<li><span class="ksppm-sensitive-badge"><span class="dashicons dashicons-hidden" aria-hidden="true"></span><?php esc_html_e( '非公開制御', 'kashiwazaki-seo-profilepage-maker' ); ?></span> <?php esc_html_e( '生年月日・出生地 → 「生年月日を公開する」で制御', 'kashiwazaki-seo-profilepage-maker' ); ?></li>
+					<li><span class="ksppm-sensitive-badge"><span class="dashicons dashicons-hidden" aria-hidden="true"></span><?php esc_html_e( '非公開制御', 'kashiwazaki-seo-profilepage-maker' ); ?></span> <?php esc_html_e( '生年月日・出生地 → 「生年月日・出生地を公開する」で制御', 'kashiwazaki-seo-profilepage-maker' ); ?></li>
+					<li><span class="ksppm-sensitive-badge"><span class="dashicons dashicons-hidden" aria-hidden="true"></span><?php esc_html_e( '非公開制御', 'kashiwazaki-seo-profilepage-maker' ); ?></span> <?php esc_html_e( '国籍 → 「国籍を公開する」で制御', 'kashiwazaki-seo-profilepage-maker' ); ?></li>
 					<li><span class="ksppm-sensitive-badge"><span class="dashicons dashicons-hidden" aria-hidden="true"></span><?php esc_html_e( '非公開制御', 'kashiwazaki-seo-profilepage-maker' ); ?></span> <?php esc_html_e( '身長・体重 → 「身長・体重を公開する」で制御', 'kashiwazaki-seo-profilepage-maker' ); ?></li>
 					<li><span class="ksppm-sensitive-badge"><span class="dashicons dashicons-hidden" aria-hidden="true"></span><?php esc_html_e( '非公開制御', 'kashiwazaki-seo-profilepage-maker' ); ?></span> <?php esc_html_e( '性別 → 「性別を公開する」で制御', 'kashiwazaki-seo-profilepage-maker' ); ?></li>
 					<li><span class="ksppm-sensitive-badge"><span class="dashicons dashicons-hidden" aria-hidden="true"></span><?php esc_html_e( '非公開制御', 'kashiwazaki-seo-profilepage-maker' ); ?></span> <?php esc_html_e( 'メール・電話 → 「メールを公開する」「電話を公開する」で制御', 'kashiwazaki-seo-profilepage-maker' ); ?></li>
@@ -502,9 +465,10 @@ class KSPPM_Settings {
 				<h2><span class="dashicons dashicons-editor-help" aria-hidden="true"></span><?php esc_html_e( 'よくある質問', 'kashiwazaki-seo-profilepage-maker' ); ?></h2>
 				<?php $faqs = array(
 					array( 'q' => __( 'プロフィールを複数作成できますか?', 'kashiwazaki-seo-profilepage-maker' ), 'a' => __( 'はい、何人分でも作成できます。それぞれが個別 URL で公開されます。', 'kashiwazaki-seo-profilepage-maker' ) ),
-					array( 'q' => __( 'URL スラッグは後から変更できますか?', 'kashiwazaki-seo-profilepage-maker' ), 'a' => __( 'はい、編集画面の「URL スラッグ」欄でいつでも変更可能です。', 'kashiwazaki-seo-profilepage-maker' ) ),
+					array( 'q' => __( 'URL スラッグは後から変更できますか?', 'kashiwazaki-seo-profilepage-maker' ), 'a' => __( 'はい、編集画面の「URL スラッグ」欄でいつでも変更できます。公開中のプロフィールのスラッグを変えると、前の URL を開いた人は新しい URL へ転送されます (301)。', 'kashiwazaki-seo-profilepage-maker' ) ),
 					array( 'q' => __( '削除したプロフィールは復元できますか?', 'kashiwazaki-seo-profilepage-maker' ), 'a' => __( 'いいえ、削除は完全削除です。削除前に確認ダイアログが表示されます。', 'kashiwazaki-seo-profilepage-maker' ) ),
 					array( 'q' => __( '構造化データを無効化できますか?', 'kashiwazaki-seo-profilepage-maker' ), 'a' => __( '「設定」タブで JSON-LD 出力を OFF にできます。', 'kashiwazaki-seo-profilepage-maker' ) ),
+					array( 'q' => __( 'プラグインを削除すると、入力したプロフィールも消えますか?', 'kashiwazaki-seo-profilepage-maker' ), 'a' => __( 'いいえ、残ります。もう一度入れれば、そのまま使えます。いっしょに消したいときは、削除する前に「設定」タブの「プラグインを削除するとき」で選んでください。', 'kashiwazaki-seo-profilepage-maker' ) ),
 				);
 				foreach ( $faqs as $i => $faq ) : ?>
 					<details class="ksppm-usage-faq__item"<?php echo $i === 0 ? ' open' : ''; ?>>
@@ -609,7 +573,7 @@ class KSPPM_Settings {
 			$filtered = $profiles;
 			if ( $search !== '' ) {
 				$filtered = array_filter( $filtered, function( $p ) use ( $search ) {
-					return ( stripos( $p->post_title, $search ) !== false ) || ( stripos( $p->post_name, $search ) !== false );
+					return ( stripos( $p->post_title, $search ) !== false ) || ( stripos( urldecode( $p->post_name ), $search ) !== false );
 				} );
 			}
 			if ( $filter_status !== 'all' ) {
@@ -682,7 +646,9 @@ class KSPPM_Settings {
 						<td><strong><a href="<?php echo esc_url( $edit_url ); ?>"><?php echo esc_html( $p->post_title ); ?></a></strong></td>
 						<td>
 							<a href="<?php echo esc_url( $permalink ); ?>" target="_blank" rel="noopener"><?php echo esc_html( urldecode( $permalink ) ); ?></a>
-							<br><code><?php echo esc_html( $p->post_name ); ?></code>
+							<?php if ( '' !== $p->post_name ) : // 一度も公開していないプロフィールは、まだスラッグが無いことがある ?>
+								<br><code><?php echo esc_html( urldecode( $p->post_name ) ); ?></code>
+							<?php endif; ?>
 						</td>
 						<td><span class="ksppm-status-badge ksppm-status-badge--<?php echo esc_attr( $p->post_status ); ?>"><?php echo esc_html( $status_label[ $p->post_status ] ?? $p->post_status ); ?></span></td>
 						<td>
@@ -728,7 +694,7 @@ class KSPPM_Settings {
 		}
 
 		$title  = $is_new ? '' : $post->post_title;
-		$slug   = $is_new ? '' : $post->post_name;
+		$slug   = $is_new ? '' : urldecode( $post->post_name ); // 日本語のスラッグは %e5… ではなく読める形で見せる
 		$status = $is_new ? 'publish' : $post->post_status;
 
 		// (custom blocks, spec E2): 編集フォーム表示時 (admin context) に未移行投稿を1回だけ永続移行。
@@ -801,7 +767,7 @@ class KSPPM_Settings {
 			// KSPPM_Meta::get_restored_value() が self::$restored_form_data を参照する。
 			KSPPM_Meta::set_restored_data( is_array( $form_data ) ? $form_data : null );
 			if ( isset( $form_data['post_title'] ) ) $title = sanitize_text_field( $form_data['post_title'] );
-			if ( isset( $form_data['post_name'] ) ) $slug = sanitize_title( $form_data['post_name'] );
+			if ( isset( $form_data['post_name'] ) ) $slug = urldecode( sanitize_title( $form_data['post_name'] ) );
 			if ( isset( $form_data['post_status'] ) && in_array( $form_data['post_status'], array( 'publish', 'draft', 'private', 'pending' ), true ) ) {
 				$status = $form_data['post_status'];
 			}
@@ -842,7 +808,7 @@ class KSPPM_Settings {
 				<span class="dashicons dashicons-lightbulb ksppm-onboarding-hint__icon"></span>
 				<div class="ksppm-onboarding-hint__text">
 					<strong><?php esc_html_e( 'まずは最低限の 5 項目を入力してください', 'kashiwazaki-seo-profilepage-maker' ); ?></strong>
-					<small><?php esc_html_e( 'タイトル(氏名) / URL スラッグ / 現職(肩書) / 自己紹介(短文) / アイキャッチ画像 → 推奨フィールドに ★ マークが付きます', 'kashiwazaki-seo-profilepage-maker' ); ?></small>
+					<small><?php esc_html_e( 'タイトル(氏名) / URL スラッグ / 現職(肩書) / 自己紹介(短文) / 顔写真(「画像・メディア」タブ) → おすすめの項目に ★ が付きます', 'kashiwazaki-seo-profilepage-maker' ); ?></small>
 				</div>
 			</div>
 		<?php endif; ?>
@@ -889,7 +855,7 @@ class KSPPM_Settings {
 									<?php endforeach; ?>
 								</select>
 							</div>
-							<p class="description"><?php echo wp_kses( __( 'このプロフィールを公開する親ディレクトリ。選択肢は設定画面の「URL プレフィックス・レジストリ」で管理します。変更すると旧 URL は新 URL に 301 リダイレクトされます。', 'kashiwazaki-seo-profilepage-maker' ), array() ); ?></p>
+							<p class="description"><?php echo wp_kses( __( 'このプロフィールを公開する親ディレクトリ。選択肢は設定画面の「URL プレフィックス」で増やせます。変更すると、前の URL を開いた人は新しい URL へ転送されます (301)。', 'kashiwazaki-seo-profilepage-maker' ), array() ); ?></p>
 							<label for="ksppm_slug"><strong><?php esc_html_e( 'URL スラッグ', 'kashiwazaki-seo-profilepage-maker' ); ?></strong></label>
 							<div class="ksppm-slug-row">
 								<code class="ksppm-slug-home"><?php echo esc_html( $home_base ); ?></code>
@@ -903,7 +869,7 @@ class KSPPM_Settings {
 									<button type="button" class="ksppm-copy-btn" data-copy-target=".ksppm-slug-preview-url"><?php esc_html_e( 'コピー', 'kashiwazaki-seo-profilepage-maker' ); ?></button>
 								<?php endif; ?>
 							</div>
-							<p class="description"><?php esc_html_e( '半角英数とハイフン推奨。空欄ならタイトルから自動生成されます。', 'kashiwazaki-seo-profilepage-maker' ); ?></p>
+							<p class="description"><?php esc_html_e( '半角英数とハイフン推奨。空欄ならタイトルから自動生成されます。公開中に変更すると、前の URL を開いた人は新しい URL へ転送されます (301)。', 'kashiwazaki-seo-profilepage-maker' ); ?></p>
 						</div>
 
 						<!-- 既存のタブ UI (admin.php のメタボックスを直接呼び出す) -->
@@ -967,6 +933,7 @@ class KSPPM_Settings {
 										<button type="button" class="button ksppm-unset-image" <?php echo $thumb_id ? '' : 'hidden'; ?>><?php esc_html_e( '解除', 'kashiwazaki-seo-profilepage-maker' ); ?></button>
 									</div>
 								</div>
+								<p class="description"><?php esc_html_e( '「画像・メディア」タブのメインプロフィール画像が空のときは、この画像を顔写真として使います。', 'kashiwazaki-seo-profilepage-maker' ); ?></p>
 							</div>
 						</div>
 
@@ -1270,7 +1237,7 @@ class KSPPM_Settings {
 			wp_die( __( '権限がありません。', 'kashiwazaki-seo-profilepage-maker' ) );
 		}
 		// F02: handle_save と非対称だった post_type ガードを追加。
-		// nonce + capability を通過しても、対象が KSPPM_CPT 以外なら force delete を拒否する (page 7 含む)。
+		// nonce + capability を通過しても、対象がプロフィール以外 (固定ページや投稿) なら削除を拒否する。
 		$existing_post = get_post( $post_id );
 		if ( ! $existing_post || $existing_post->post_type !== KSPPM_CPT ) {
 			wp_die( __( '指定された投稿はプロフィール (KSPPM) ではありません。', 'kashiwazaki-seo-profilepage-maker' ) );
@@ -1430,10 +1397,11 @@ class KSPPM_Settings {
 			'no_found_rows'  => true,
 		) );
 		$main_post = (int) ( $settings['main_profile_post'] ?? 0 );
-		$enable_jsonld = isset( $settings['enable_jsonld'] ) ? (int) $settings['enable_jsonld'] : 1;
-		$enable_breadcrumb = isset( $settings['enable_breadcrumb'] ) ? (int) $settings['enable_breadcrumb'] : 1;
-		$enable_speakable = isset( $settings['enable_speakable'] ) ? (int) $settings['enable_speakable'] : 1;
-		$jsonld_position = $settings['jsonld_position'] ?? 'head';
+		$schema_settings   = KSPPM_Schema::get_settings();
+		$enable_jsonld     = (int) $schema_settings['enable_jsonld'];
+		$enable_breadcrumb = (int) $schema_settings['enable_breadcrumb'];
+		$enable_speakable  = (int) $schema_settings['enable_speakable'];
+		$jsonld_position   = $schema_settings['jsonld_position'];
 		$post_type_behavior = $settings['post_type_behavior'] ?? 'custom';
 		$root_rewrite_enabled = isset( $settings['root_rewrite_enabled'] ) ? (int) $settings['root_rewrite_enabled'] : 0;
 		$url_prefix           = isset( $settings['url_prefix'] ) ? (string) $settings['url_prefix'] : '';
@@ -1445,6 +1413,8 @@ class KSPPM_Settings {
 		$integrate_skills_into_hobbies = isset( $settings['integrate_skills_into_hobbies'] ) ? (int) $settings['integrate_skills_into_hobbies'] : 0;
 		$display_order_preset          = isset( $settings['display_order_preset'] ) && in_array( $settings['display_order_preset'], array( 'default', 'page7_like' ), true ) ? $settings['display_order_preset'] : 'default';
 		$sns_show_label                = isset( $settings['sns_show_label'] ) ? (int) $settings['sns_show_label'] : 0;
+		$hide_duplicate_name           = isset( $settings['hide_duplicate_name'] ) ? (int) $settings['hide_duplicate_name'] : 0;
+		$delete_data_on_uninstall      = isset( $settings['delete_data_on_uninstall'] ) ? (int) $settings['delete_data_on_uninstall'] : 0;
 		$opt = esc_attr( KSPPM_OPTION_KEY );
 		$home = home_url( '/' );
 
@@ -1460,6 +1430,7 @@ class KSPPM_Settings {
 		}
 
 		self::render_header( 'settings' );
+		settings_errors( 'general' ); // 「設定を保存しました。」
 		settings_errors( 'ksppm_settings' );
 		?>
 		<form method="post" action="options.php" class="ksppm-settings-form ksppm-settings-form--enhanced" data-ksppm-dirty-form>
@@ -1498,45 +1469,45 @@ class KSPPM_Settings {
 				<div class="ksppm-settings-card__body">
 					<div class="ksppm-field ksppm-field--checkbox">
 						<label for="ksppm_enable_jsonld"><input type="checkbox" id="ksppm_enable_jsonld" name="<?php echo $opt; ?>[enable_jsonld]" value="1" <?php checked( $enable_jsonld, 1 ); ?> aria-describedby="ksppm_enable_jsonld_hint"> <span class="ksppm-field__label-text"><?php esc_html_e( 'JSON-LD を出力する', 'kashiwazaki-seo-profilepage-maker' ); ?></span></label>
-						<p class="description" id="ksppm_enable_jsonld_hint"><?php esc_html_e( 'ProfilePage + Person 構造化データをフロントに自動出力します。', 'kashiwazaki-seo-profilepage-maker' ); ?></p>
+						<p class="description" id="ksppm_enable_jsonld_hint"><?php esc_html_e( 'ProfilePage + Person の構造化データを、公開ページに自動で入れます。', 'kashiwazaki-seo-profilepage-maker' ); ?></p>
 					</div>
 					<div class="ksppm-field">
 						<label class="ksppm-field__label" for="ksppm_jsonld_position"><?php esc_html_e( '出力位置', 'kashiwazaki-seo-profilepage-maker' ); ?></label>
 						<div class="ksppm-field__control">
 							<select id="ksppm_jsonld_position" name="<?php echo $opt; ?>[jsonld_position]" aria-describedby="ksppm_jsonld_position_hint">
-								<option value="head" <?php selected( $jsonld_position, 'head' ); ?>>wp_head (<?php esc_html_e( '推奨', 'kashiwazaki-seo-profilepage-maker' ); ?>)</option>
-								<option value="footer" <?php selected( $jsonld_position, 'footer' ); ?>>wp_footer</option>
+								<option value="head" <?php selected( $jsonld_position, 'head' ); ?>><?php esc_html_e( 'ページの先頭 (推奨)', 'kashiwazaki-seo-profilepage-maker' ); ?></option>
+								<option value="footer" <?php selected( $jsonld_position, 'footer' ); ?>><?php esc_html_e( 'ページの末尾', 'kashiwazaki-seo-profilepage-maker' ); ?></option>
 							</select>
-							<p class="description" id="ksppm_jsonld_position_hint"><?php esc_html_e( '通常は wp_head 推奨。テーマやキャッシュ系プラグインと head 出力が衝突する場合のみ footer を選択。', 'kashiwazaki-seo-profilepage-maker' ); ?></p>
+							<p class="description" id="ksppm_jsonld_position_hint"><?php esc_html_e( '通常は「ページの先頭」のままで使います。テーマやほかのプラグインの影響で構造化データが出ないときだけ「ページの末尾」に変えてください。', 'kashiwazaki-seo-profilepage-maker' ); ?></p>
 						</div>
 					</div>
 					<div class="ksppm-field ksppm-field--checkbox">
-						<label for="ksppm_enable_speakable"><input type="checkbox" id="ksppm_enable_speakable" name="<?php echo $opt; ?>[enable_speakable]" value="1" <?php checked( $enable_speakable, 1 ); ?> aria-describedby="ksppm_enable_speakable_hint"> <span class="ksppm-field__label-text"><?php esc_html_e( 'speakable プロパティを出力する', 'kashiwazaki-seo-profilepage-maker' ); ?></span></label>
-						<p class="description" id="ksppm_enable_speakable_hint"><?php esc_html_e( 'AI 音声読み上げ (LLMO) 向けの speakable 指定をプロフィール見出し・概要に付与します。', 'kashiwazaki-seo-profilepage-maker' ); ?></p>
+						<label for="ksppm_enable_speakable"><input type="checkbox" id="ksppm_enable_speakable" name="<?php echo $opt; ?>[enable_speakable]" value="1" <?php checked( $enable_speakable, 1 ); ?> aria-describedby="ksppm_enable_speakable_hint"> <span class="ksppm-field__label-text"><?php esc_html_e( '音声読み上げ向けの指定 (speakable) を出力する', 'kashiwazaki-seo-profilepage-maker' ); ?></span></label>
+						<p class="description" id="ksppm_enable_speakable_hint"><?php esc_html_e( '氏名・肩書・自己紹介が読み上げに向く部分であることを、構造化データに入れます。', 'kashiwazaki-seo-profilepage-maker' ); ?></p>
 					</div>
 					<div class="ksppm-field ksppm-field--checkbox">
-						<label for="ksppm_enable_breadcrumb"><input type="checkbox" id="ksppm_enable_breadcrumb" name="<?php echo $opt; ?>[enable_breadcrumb]" value="1" <?php checked( $enable_breadcrumb, 1 ); ?> aria-describedby="ksppm_enable_breadcrumb_hint"> <span class="ksppm-field__label-text"><?php esc_html_e( 'BreadcrumbList を自動出力する', 'kashiwazaki-seo-profilepage-maker' ); ?></span></label>
-						<p class="description" id="ksppm_enable_breadcrumb_hint"><?php esc_html_e( 'パンくず構造化データ (ホーム → プロフィール → 個人名) を自動出力します。', 'kashiwazaki-seo-profilepage-maker' ); ?></p>
+						<label for="ksppm_enable_breadcrumb"><input type="checkbox" id="ksppm_enable_breadcrumb" name="<?php echo $opt; ?>[enable_breadcrumb]" value="1" <?php checked( $enable_breadcrumb, 1 ); ?> aria-describedby="ksppm_enable_breadcrumb_hint"> <span class="ksppm-field__label-text"><?php esc_html_e( 'パンくず (BreadcrumbList) を出力する', 'kashiwazaki-seo-profilepage-maker' ); ?></span></label>
+						<p class="description" id="ksppm_enable_breadcrumb_hint"><?php esc_html_e( 'パンくずの構造化データ (ホーム → プロフィール → 個人名) を出します。ほかのプラグインやテーマがパンくずを出しているサイトでは、オフのままにしてください (同じページに 2 つ出てしまいます)。', 'kashiwazaki-seo-profilepage-maker' ); ?></p>
 					</div>
 				</div>
 			</section>
 
 			<section class="ksppm-settings-card" aria-labelledby="ksppm-card-behavior">
 				<header class="ksppm-settings-card__header">
-					<h2 class="ksppm-settings-card__title" id="ksppm-card-behavior"><span class="dashicons dashicons-admin-post" aria-hidden="true"></span><?php esc_html_e( '投稿タイプ挙動', 'kashiwazaki-seo-profilepage-maker' ); ?></h2>
-					<p class="ksppm-settings-card__desc"><?php esc_html_e( 'プロフィール CPT が WordPress 内でどう振る舞うかを切り替えます。', 'kashiwazaki-seo-profilepage-maker' ); ?></p>
+					<h2 class="ksppm-settings-card__title" id="ksppm-card-behavior"><span class="dashicons dashicons-admin-links" aria-hidden="true"></span><?php esc_html_e( 'URL と編集できる人', 'kashiwazaki-seo-profilepage-maker' ); ?></h2>
+					<p class="ksppm-settings-card__desc"><?php esc_html_e( 'プロフィールを公開する URL と、プロフィールを編集できる人の範囲を決めます。', 'kashiwazaki-seo-profilepage-maker' ); ?></p>
 				</header>
 				<div class="ksppm-settings-card__body">
 					<div class="ksppm-field">
-						<label class="ksppm-field__label"><?php esc_html_e( 'URL プレフィックス・レジストリ', 'kashiwazaki-seo-profilepage-maker' ); ?></label>
+						<label class="ksppm-field__label"><?php esc_html_e( 'URL プレフィックス', 'kashiwazaki-seo-profilepage-maker' ); ?></label>
 						<div class="ksppm-field__control">
-							<p class="description" id="ksppm_url_prefixes_hint"><?php echo wp_kses( __( 'プロフィールページの親ディレクトリ (プレフィックス) を複数登録できます。各プロフィールの編集画面で、ここに登録したプレフィックスを 1 つ選択します。<code>profile</code> はデフォルトとして常に登録され、削除できません。英数 - _ / のみ、予約 slug (wp-admin / feed 等) と既存固定ページ名は自動拒否。多段 <code>team/about</code> も可。空欄の行は無視されます。登録を削除するには欄を空にして保存しますが、<strong>使用中のプレフィックスは削除できません</strong> (先に各プロフィールの選択を変更してください)。', 'kashiwazaki-seo-profilepage-maker' ), array( 'code' => array(), 'strong' => array() ) ); ?></p>
+							<p class="description" id="ksppm_url_prefixes_hint"><?php echo wp_kses( __( 'プロフィールの URL で、スラッグの前に付く部分です。複数登録でき、どれを使うかはプロフィールごとに編集画面で選びます。<code>profile</code> は最初から登録されていて、削除できません。使える文字は半角英数と - _ / で、<code>team/about</code> のような 2 段の形も登録できます。WordPress が使っている名前 (wp-admin や feed など) と、すでにある固定ページの URL は登録できません。削除するときは欄を空にして保存します。<strong>使用中のものは削除できません</strong> (先に各プロフィールの選択を変えてください)。', 'kashiwazaki-seo-profilepage-maker' ), array( 'code' => array(), 'strong' => array() ) ); ?></p>
 							<table class="ksppm-prefix-registry widefat" style="max-width:640px;margin-top:8px;">
 								<thead>
 									<tr>
 										<th scope="col"><?php esc_html_e( 'プレフィックス', 'kashiwazaki-seo-profilepage-maker' ); ?></th>
-										<th scope="col"><?php esc_html_e( '公開 URL 形', 'kashiwazaki-seo-profilepage-maker' ); ?></th>
-										<th scope="col"><?php esc_html_e( '使用中', 'kashiwazaki-seo-profilepage-maker' ); ?></th>
+										<th scope="col"><?php esc_html_e( '公開 URL の形', 'kashiwazaki-seo-profilepage-maker' ); ?></th>
+										<th scope="col" class="ksppm-col-inuse"><?php esc_html_e( '使用中', 'kashiwazaki-seo-profilepage-maker' ); ?></th>
 									</tr>
 								</thead>
 								<tbody>
@@ -1547,9 +1518,9 @@ class KSPPM_Settings {
 									<tr>
 										<td>
 											<input type="text" name="<?php echo $opt; ?>[url_prefixes][]" value="<?php echo esc_attr( $rp ); ?>" class="regular-text"<?php echo $is_default ? ' readonly' : ''; ?>>
-											<?php if ( $is_default ) : ?><span class="description"><?php esc_html_e( '(デフォルト・削除不可)', 'kashiwazaki-seo-profilepage-maker' ); ?></span><?php endif; ?>
+											<?php if ( $is_default ) : ?><span class="description"><?php esc_html_e( '(最初から登録・削除不可)', 'kashiwazaki-seo-profilepage-maker' ); ?></span><?php endif; ?>
 										</td>
-										<td><code><?php echo esc_html( trailingslashit( $home ) . trailingslashit( $rp ) . '{slug}/' ); ?></code></td>
+										<td><code><?php echo esc_html( trailingslashit( $home ) . trailingslashit( $rp ) . '{スラッグ}/' ); ?></code></td>
 										<td><?php echo esc_html( $used > 0 ? sprintf( /* translators: %d: count */ _n( '%d 件', '%d 件', $used, 'kashiwazaki-seo-profilepage-maker' ), $used ) : '—' ); ?></td>
 									</tr>
 									<?php endforeach; ?>
@@ -1569,59 +1540,76 @@ class KSPPM_Settings {
 						</div>
 					</div>
 					<div class="ksppm-field ksppm-field--checkbox">
-						<label for="ksppm_root_rewrite_enabled"><input type="checkbox" id="ksppm_root_rewrite_enabled" name="<?php echo $opt; ?>[root_rewrite_enabled]" value="1" <?php checked( $root_rewrite_enabled, 1 ); ?> aria-describedby="ksppm_root_rewrite_enabled_hint"> <span class="ksppm-field__label-text"><?php esc_html_e( 'ルート URL (/{スラッグ}/) でプロフィールを公開する (非推奨)', 'kashiwazaki-seo-profilepage-maker' ); ?></span></label>
-						<p class="description" id="ksppm_root_rewrite_enabled_hint"><?php esc_html_e( '非推奨 (後方互換用): マルチプレフィックスでは全プロフィールが必ずいずれかのプレフィックス配下 (最低 profile) で公開されるため、この設定は通常不要です。既存設定値は後方互換のため残されますが、プレフィックスが 1 件でも登録されている場合 (= 常時) ルート公開は併用されません。', 'kashiwazaki-seo-profilepage-maker' ); ?></p>
+						<label for="ksppm_root_rewrite_enabled"><input type="checkbox" id="ksppm_root_rewrite_enabled" name="<?php echo $opt; ?>[root_rewrite_enabled]" value="1" <?php checked( $root_rewrite_enabled, 1 ); ?> aria-describedby="ksppm_root_rewrite_enabled_hint"> <span class="ksppm-field__label-text"><?php esc_html_e( '/{スラッグ}/ の URL からもプロフィールを開けるようにする', 'kashiwazaki-seo-profilepage-maker' ); ?></span></label>
+						<p class="description" id="ksppm_root_rewrite_enabled_hint"><?php esc_html_e( 'オンにすると、/{スラッグ}/ を開いた人を、/profile/{スラッグ}/ などの正しい URL へ転送します。以前 /{スラッグ}/ で公開していたサイトのための設定で、通常はオフのままで使います。', 'kashiwazaki-seo-profilepage-maker' ); ?></p>
 					</div>
 					<div class="ksppm-field">
-						<label class="ksppm-field__label" for="ksppm_post_type_behavior"><?php esc_html_e( '挙動モード', 'kashiwazaki-seo-profilepage-maker' ); ?></label>
+						<label class="ksppm-field__label" for="ksppm_post_type_behavior"><?php esc_html_e( 'プロフィールを編集できる人', 'kashiwazaki-seo-profilepage-maker' ); ?></label>
 						<div class="ksppm-field__control">
 							<select id="ksppm_post_type_behavior" name="<?php echo $opt; ?>[post_type_behavior]" aria-describedby="ksppm_post_type_behavior_hint">
-								<option value="custom" <?php selected( $post_type_behavior, 'custom' ); ?>><?php esc_html_e( 'プラグイン独自 CPT (推奨)', 'kashiwazaki-seo-profilepage-maker' ); ?></option>
-								<option value="post" <?php selected( $post_type_behavior, 'post' ); ?>><?php esc_html_e( '投稿型 (post)', 'kashiwazaki-seo-profilepage-maker' ); ?></option>
-								<option value="page" <?php selected( $post_type_behavior, 'page' ); ?>><?php esc_html_e( '固定ページ型 (page)', 'kashiwazaki-seo-profilepage-maker' ); ?></option>
+								<option value="custom" <?php selected( $post_type_behavior, 'custom' ); ?>><?php esc_html_e( 'プロフィール専用の権限 (推奨)', 'kashiwazaki-seo-profilepage-maker' ); ?></option>
+								<option value="post" <?php selected( $post_type_behavior, 'post' ); ?>><?php esc_html_e( '投稿と同じ', 'kashiwazaki-seo-profilepage-maker' ); ?></option>
+								<option value="page" <?php selected( $post_type_behavior, 'page' ); ?>><?php esc_html_e( '固定ページと同じ', 'kashiwazaki-seo-profilepage-maker' ); ?></option>
 							</select>
-							<p class="description ksppm-field__hint-short" id="ksppm_post_type_behavior_hint"><?php esc_html_e( '3 モード全て動作確認済 (HTTP 200)。データ破壊なしで切替可能。', 'kashiwazaki-seo-profilepage-maker' ); ?></p>
+							<p class="description ksppm-field__hint-short" id="ksppm_post_type_behavior_hint"><?php esc_html_e( '変わるのは編集できる人だけです。どれを選んでも、公開ページの URL と見た目、入力した内容は変わりません。', 'kashiwazaki-seo-profilepage-maker' ); ?></p>
 							<details class="ksppm-field__details">
-								<summary><?php esc_html_e( '各モードの詳細を見る', 'kashiwazaki-seo-profilepage-maker' ); ?></summary>
+								<summary><?php esc_html_e( 'それぞれの違いを見る', 'kashiwazaki-seo-profilepage-maker' ); ?></summary>
 								<dl class="ksppm-field__details-list">
-									<dt><span class="dashicons dashicons-shield" aria-hidden="true"></span><?php esc_html_e( 'プラグイン独自 CPT (推奨)', 'kashiwazaki-seo-profilepage-maker' ); ?></dt>
-									<dd><?php esc_html_e( 'administrator / editor ロールに専用 capability を付与し、WP 組み込み権限と独立。テーマ依存なし。', 'kashiwazaki-seo-profilepage-maker' ); ?></dd>
-									<dt><span class="dashicons dashicons-admin-post" aria-hidden="true"></span><?php esc_html_e( '投稿型 (post)', 'kashiwazaki-seo-profilepage-maker' ); ?></dt>
-									<dd><?php esc_html_e( 'WP 投稿の権限・テーマ single レイアウトを継承。既存ブログ運用に同居しやすい。', 'kashiwazaki-seo-profilepage-maker' ); ?></dd>
-									<dt><span class="dashicons dashicons-admin-page" aria-hidden="true"></span><?php esc_html_e( '固定ページ型 (page)', 'kashiwazaki-seo-profilepage-maker' ); ?></dt>
-									<dd><?php esc_html_e( 'WP 固定ページの権限・階層 (post_parent / menu_order) を継承、静的プロフィールに最適。', 'kashiwazaki-seo-profilepage-maker' ); ?></dd>
+									<dt><span class="dashicons dashicons-shield" aria-hidden="true"></span><?php esc_html_e( 'プロフィール専用の権限 (推奨)', 'kashiwazaki-seo-profilepage-maker' ); ?></dt>
+									<dd><?php esc_html_e( '管理者と編集者が、すべてのプロフィールを編集できます。', 'kashiwazaki-seo-profilepage-maker' ); ?></dd>
+									<dt><span class="dashicons dashicons-admin-post" aria-hidden="true"></span><?php esc_html_e( '投稿と同じ', 'kashiwazaki-seo-profilepage-maker' ); ?></dt>
+									<dd><?php esc_html_e( '管理者と編集者に加えて、投稿者は自分が作ったプロフィールを編集・公開でき、寄稿者は下書きを作れます。', 'kashiwazaki-seo-profilepage-maker' ); ?></dd>
+									<dt><span class="dashicons dashicons-admin-page" aria-hidden="true"></span><?php esc_html_e( '固定ページと同じ', 'kashiwazaki-seo-profilepage-maker' ); ?></dt>
+									<dd><?php esc_html_e( '固定ページを編集できる人 (通常は管理者と編集者) が編集できます。', 'kashiwazaki-seo-profilepage-maker' ); ?></dd>
 								</dl>
-								<p class="ksppm-field__details-note"><?php esc_html_e( '変更時は CPT を再登録し rewrite を自動 flush します。', 'kashiwazaki-seo-profilepage-maker' ); ?></p>
 							</details>
 						</div>
 					</div>
 				</div>
 			</section>
 
-			<!-- v0.0.21-beta 表示オプション (skills 統合 + セクション順序 preset) -->
+			<!-- 表示オプション -->
 			<section class="ksppm-settings-card" aria-labelledby="ksppm-card-display">
 				<header class="ksppm-settings-card__header">
 					<h2 class="ksppm-settings-card__title" id="ksppm-card-display"><span class="dashicons dashicons-visibility" aria-hidden="true"></span><?php esc_html_e( '表示オプション', 'kashiwazaki-seo-profilepage-maker' ); ?></h2>
-					<p class="ksppm-settings-card__desc"><?php esc_html_e( 'プロフィール表示時の構成 (趣味・特技セクションへのスキル統合、セクション順序プリセット) を設定します。', 'kashiwazaki-seo-profilepage-maker' ); ?></p>
+					<p class="ksppm-settings-card__desc"><?php esc_html_e( '公開ページでの見せ方 (名前・スキル・SNS・セクションの並び順) を選びます。', 'kashiwazaki-seo-profilepage-maker' ); ?></p>
 				</header>
 				<div class="ksppm-settings-card__body">
 					<div class="ksppm-field ksppm-field--checkbox">
+						<label for="ksppm_hide_duplicate_name"><input type="checkbox" id="ksppm_hide_duplicate_name" name="<?php echo $opt; ?>[hide_duplicate_name]" value="1" <?php checked( $hide_duplicate_name, 1 ); ?> aria-describedby="ksppm_hide_duplicate_name_hint"> <span class="ksppm-field__label-text"><?php esc_html_e( 'テーマが出すページの題名と同じ名前は、重ねて出さない', 'kashiwazaki-seo-profilepage-maker' ); ?></span></label>
+						<p class="description" id="ksppm_hide_duplicate_name_hint"><?php esc_html_e( 'ページの上に名前が 2 回並ぶときにオンにします。テーマが題名を出さないページや、題名と名前が違うプロフィールでは、オンでも名前が出ます。', 'kashiwazaki-seo-profilepage-maker' ); ?></p>
+					</div>
+					<div class="ksppm-field ksppm-field--checkbox">
 						<label for="ksppm_integrate_skills_into_hobbies"><input type="checkbox" id="ksppm_integrate_skills_into_hobbies" name="<?php echo $opt; ?>[integrate_skills_into_hobbies]" value="1" <?php checked( $integrate_skills_into_hobbies, 1 ); ?> aria-describedby="ksppm_integrate_skills_hint"> <span class="ksppm-field__label-text"><?php esc_html_e( '「趣味・特技」セクションに「スキル」を統合表示する', 'kashiwazaki-seo-profilepage-maker' ); ?></span></label>
-						<p class="description" id="ksppm_integrate_skills_hint"><?php esc_html_e( 'OFF (初期値): スキルは「専門性・知識」セクションのみ表示。ON: 「趣味・特技」セクションにスキル一覧 + 趣味テキストを統合表示し、「専門性」側からはスキル重複表示を抑止します (page 7 等のオリジナル構成と一致)。', 'kashiwazaki-seo-profilepage-maker' ); ?></p>
+						<p class="description" id="ksppm_integrate_skills_hint"><?php esc_html_e( 'OFF (初期値): スキルは「専門性・知識」セクションのみ表示。ON: 「趣味・特技」セクションにスキル一覧 + 趣味テキストを統合表示し、「専門性・知識」セクションには出しません。', 'kashiwazaki-seo-profilepage-maker' ); ?></p>
 					</div>
 					<div class="ksppm-field ksppm-field--checkbox">
 						<label for="ksppm_sns_show_label"><input type="checkbox" id="ksppm_sns_show_label" name="<?php echo $opt; ?>[sns_show_label]" value="1" <?php checked( $sns_show_label, 1 ); ?> aria-describedby="ksppm_sns_show_label_hint"> <span class="ksppm-field__label-text"><?php esc_html_e( 'SNS / 外部プロフィール リンクに文字ラベルを表示する', 'kashiwazaki-seo-profilepage-maker' ); ?></span></label>
-						<p class="description" id="ksppm_sns_show_label_hint"><?php esc_html_e( 'OFF (初期値): dashicons アイコンのみ表示 (シンプル)。ON: アイコン + ラベルテキストを並べて表示します。', 'kashiwazaki-seo-profilepage-maker' ); ?></p>
+						<p class="description" id="ksppm_sns_show_label_hint"><?php esc_html_e( 'OFF (初期値): アイコンだけを表示します。ON: アイコン + ラベルテキストを並べて表示します。', 'kashiwazaki-seo-profilepage-maker' ); ?></p>
 					</div>
 					<div class="ksppm-field">
-						<label class="ksppm-field__label" for="ksppm_display_order_preset"><?php esc_html_e( 'セクション表示順序 プリセット', 'kashiwazaki-seo-profilepage-maker' ); ?></label>
+						<label class="ksppm-field__label" for="ksppm_display_order_preset"><?php esc_html_e( 'セクションの並び順', 'kashiwazaki-seo-profilepage-maker' ); ?></label>
 						<div class="ksppm-field__control">
 							<select id="ksppm_display_order_preset" name="<?php echo $opt; ?>[display_order_preset]" aria-describedby="ksppm_display_order_preset_hint">
-								<option value="default" <?php selected( $display_order_preset, 'default' ); ?>><?php esc_html_e( '標準 (経歴 → 専門性 → 書籍 → 論文 → 特許 → 商標 → 取材 → 講演 → ツール → 動画 → 趣味)', 'kashiwazaki-seo-profilepage-maker' ); ?></option>
-								<option value="page7_like" <?php selected( $display_order_preset, 'page7_like' ); ?>><?php esc_html_e( 'page7 風 (来歴 → 基本情報 → SNS → 動画 → 現職 → 経歴 → 趣味 → ツール → 商標 → 論文 → 書籍 → 取材 → 講演)', 'kashiwazaki-seo-profilepage-maker' ); ?></option>
+								<option value="default" <?php selected( $display_order_preset, 'default' ); ?>><?php esc_html_e( '標準 (経歴 → 専門性 → 書籍 → 論文 → 特許 → 商標 → 取材 → 講演 → カスタムブロック → 動画 → 趣味)', 'kashiwazaki-seo-profilepage-maker' ); ?></option>
+								<option value="page7_like" <?php selected( $display_order_preset, 'page7_like' ); ?>><?php esc_html_e( '動画・趣味を先に (来歴 → 基本情報 → SNS → 動画 → 現職 → 経歴 → 趣味 → カスタムブロック → 商標 → 論文 → 書籍 → 取材 → 講演)', 'kashiwazaki-seo-profilepage-maker' ); ?></option>
 							</select>
-							<p class="description" id="ksppm_display_order_preset_hint"><?php esc_html_e( '配布先のオリジナル固定ページに近いセクション順序に切り替えるプリセット。anchor id (#ksppm-bio 等) は維持されるため既存リンク互換性あり。', 'kashiwazaki-seo-profilepage-maker' ); ?></p>
+							<p class="description" id="ksppm_display_order_preset_hint"><?php esc_html_e( 'どちらを選んでも、出る内容は同じです。ショートコードの layout で、埋め込む場所ごとに変えることもできます。', 'kashiwazaki-seo-profilepage-maker' ); ?></p>
 						</div>
+					</div>
+				</div>
+			</section>
+
+			<!-- プラグインを削除するとき -->
+			<section class="ksppm-settings-card" aria-labelledby="ksppm-card-uninstall">
+				<header class="ksppm-settings-card__header">
+					<h2 class="ksppm-settings-card__title" id="ksppm-card-uninstall"><span class="dashicons dashicons-trash" aria-hidden="true"></span><?php esc_html_e( 'プラグインを削除するとき', 'kashiwazaki-seo-profilepage-maker' ); ?></h2>
+					<p class="ksppm-settings-card__desc"><?php esc_html_e( 'このプラグインを WordPress から削除しても、入力したプロフィールと設定は残ります。もう一度入れれば、そのまま使えます。', 'kashiwazaki-seo-profilepage-maker' ); ?></p>
+				</header>
+				<div class="ksppm-settings-card__body">
+					<div class="ksppm-field ksppm-field--checkbox">
+						<label for="ksppm_delete_data_on_uninstall"><input type="checkbox" id="ksppm_delete_data_on_uninstall" name="<?php echo $opt; ?>[delete_data_on_uninstall]" value="1" <?php checked( $delete_data_on_uninstall, 1 ); ?> aria-describedby="ksppm_delete_data_on_uninstall_hint"> <span class="ksppm-field__label-text"><?php esc_html_e( 'プラグインを削除するときに、プロフィールと設定も消す', 'kashiwazaki-seo-profilepage-maker' ); ?></span></label>
+						<p class="description" id="ksppm_delete_data_on_uninstall_hint"><?php esc_html_e( 'オンにして削除すると、すべてのプロフィールが消え、元に戻せません。停止しただけでは消えません。', 'kashiwazaki-seo-profilepage-maker' ); ?></p>
 					</div>
 				</div>
 			</section>

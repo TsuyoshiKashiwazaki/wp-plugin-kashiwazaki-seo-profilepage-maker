@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>目的別の使い方 - ProfilePage Maker マニュアル</title>
+    <link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+    <button class="hamburger-btn" aria-label="メニューを開く">&#9776;</button>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2 style="color:#fff;">ProfilePage Maker</h2>
+            <span class="version">v1.0.2</span>
+            <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
+        </div>
+        <ul>
+            <li><a href="index.html">概要</a></li>
+            <li><a href="setup.html">インストール・初期設定</a></li>
+            <li><a href="quickstart.html">最初のプロフィールを作る</a></li>
+            <li class="section-label">管理画面</li>
+            <li><a href="profile-list.html">プロフィール一覧</a></li>
+            <li><a href="profile.html">編集画面の見かた</a></li>
+            <li><a href="repeater.html">行を増やす欄と画像の使い方</a></li>
+            <li class="section-label">入力するタブ</li>
+            <li><a href="tab-basic.html">基本情報</a></li>
+            <li><a href="tab-identity.html">個人情報</a></li>
+            <li><a href="tab-contact.html">連絡先・SNS</a></li>
+            <li><a href="tab-career.html">経歴・所属</a></li>
+            <li><a href="tab-expertise.html">専門性・知識</a></li>
+            <li><a href="tab-works.html">著作・論文・特許</a></li>
+            <li><a href="custom-blocks.html">カスタムブロック</a></li>
+            <li><a href="tab-inquiry.html">お問い合わせ</a></li>
+            <li><a href="tab-media.html">画像・メディア</a></li>
+            <li class="section-label">公開と表示</li>
+            <li><a href="public-page.html">公開ページの見え方</a></li>
+            <li><a href="shortcode.html">ショートコードで埋め込む</a></li>
+            <li><a href="url-settings.html">URL の設定</a></li>
+            <li><a href="structured-data.html">構造化データ (JSON-LD)</a></li>
+            <li class="section-label">設定と管理</li>
+            <li><a href="settings.html">設定の画面（全項目）</a></li>
+            <li><a href="usage-screen.html">「使い方」の画面</a></li>
+            <li><a href="update-uninstall.html">更新・停止・削除</a></li>
+            <li class="section-label">困ったとき</li>
+            <li><a href="examples.html">目的別の使い方</a></li>
+            <li><a href="faq.html">よくある質問</a></li>
+            <li><a href="troubleshooting.html">トラブルシューティング</a></li>
+            <li><a href="glossary.html">用語集</a></li>
+        </ul>
+    </nav>
+
+    <main class="content">
+        <h1>目的別の使い方</h1>
+        <p class="lead">目的ごとに、どの項目を入れて、どこに出すとよいかをまとめました。近いものを選んで、まねしてください。</p>
+<figure class="infographic">
+<img src="images/infographics/examples-six.png" alt="目的から選ぶ 6 つの使い方" class="lightbox-trigger">
+<figcaption>図: 目的から選ぶ 6 つの使い方</figcaption>
+</figure>
+
+<section id="s1">
+<h2>1. 会社の代表者を紹介する</h2>
+<table>
+<thead><tr><th>入れる項目</th><th style="white-space:nowrap">こつ</th></tr></thead>
+<tbody>
+<tr><td>現職 (肩書)・自己紹介 (短文)</td><td>会社名と、何をしている会社かを入れます</td></tr>
+<tr><td>来歴</td><td>会社を始めた理由や、大切にしていることを書きます</td></tr>
+<tr><td>現職・所属組織</td><td>会社のサイトの URL も入れます</td></tr>
+<tr><td>受賞・表彰、取材・執筆・監修</td><td>会社としてではなく、本人の実績を入れます</td></tr>
+</tbody>
+</table>
+<p>会社概要のページに出すときは、設定の「メインプロフィール」で代表者を選び、次のように貼ります。</p>
+<pre><code>[kashiwazaki_profilepage section="basic"]</code></pre>
+</section>
+
+<section id="s2">
+<h2>2. 著者・講師として紹介する</h2>
+<table>
+<thead><tr><th>入れる項目</th><th style="white-space:nowrap">こつ</th></tr></thead>
+<tbody>
+<tr><td>書籍</td><td>表紙画像と概要を入れると、カードで並びます</td></tr>
+<tr><td>講演・セミナー</td><td>開催日と会場を入れます。新しい順に並べます</td></tr>
+<tr><td>動画配信チャンネル</td><td>講演の動画があれば、入れておきます</td></tr>
+<tr><td>お問い合わせ</td><td>「講演のご依頼は」と、受けている仕事をはっきり書きます</td></tr>
+</tbody>
+</table>
+<p>著書の一覧だけのページも作れます。</p>
+<pre><code>[kashiwazaki_profilepage section="books"]</code></pre>
+</section>
+
+<section id="s3">
+<h2>3. 士業・専門家として紹介する</h2>
+<table>
+<thead><tr><th>入れる項目</th><th style="white-space:nowrap">こつ</th></tr></thead>
+<tbody>
+<tr><td>資格・認定</td><td>発行機関と取得日まで入れます。登録を確かめられるページがあれば、証明 URL に入れます</td></tr>
+<tr><td>専門分野</td><td>「相続」「中小企業の税務」のように、相談を受けている分野を入れます</td></tr>
+<tr><td>以前の経歴</td><td>担当した仕事を「説明」に短く書きます</td></tr>
+<tr><td>SNS・外部プロフィール URL</td><td>所属している会の、名簿のページを入れます</td></tr>
+</tbody>
+</table>
+<div class="callout callout-tip">
+<div class="callout-title">資格の番号</div>
+<p>登録番号を載せたいときは、資格名の後ろに「管理栄養士（登録番号 00000）」のように書けます。</p>
+</div>
+</section>
+
+<section id="s4">
+<h2>4. 社員や講師を何人も載せる</h2>
+<div class="step">
+<div class="step-number">1</div>
+<div class="step-content">
+<h3 style="margin-top:0">言葉を登録する</h3>
+<p><a href="url-settings.html">設定</a>で、<code>team</code> や <code>staff</code> をプレフィックスに足します。</p>
+</div>
+</div>
+<div class="step">
+<div class="step-number">2</div>
+<div class="step-content">
+<h3 style="margin-top:0">1 人ずつプロフィールを作る</h3>
+<p>それぞれの編集画面で、足したプレフィックスを選びます。</p>
+</div>
+</div>
+<div class="step">
+<div class="step-number">3</div>
+<div class="step-content">
+<h3 style="margin-top:0">本人に書いてもらうとき</h3>
+<p>設定の「プロフィールを編集できる人」を「投稿と同じ」にすると、投稿者の権限の人が、自分のプロフィールを書けます。</p>
+<figure class="screenshot">
+<img src="images/screenshots/settings-05-who.png" alt="編集できる人の選び方" class="lightbox-trigger">
+<figcaption>画面: 編集できる人の選び方</figcaption>
+</figure>
+</div>
+</div>
+<div class="step">
+<div class="step-number">4</div>
+<div class="step-content">
+<h3 style="margin-top:0">一覧のページを作る</h3>
+<p>固定ページに、1 人ずつのプロフィールへのリンクを並べます。</p>
+</div>
+</div>
+<table>
+<thead><tr><th style="white-space:nowrap">人</th><th>プレフィックス</th><th style="white-space:nowrap">URL</th></tr></thead>
+<tbody>
+<tr><td>代表</td><td><code>profile</code></td><td><code>/<wbr>profile/<wbr>yamada-hanako/</code></td></tr>
+<tr><td>社員</td><td><code>team</code></td><td><code>/team/sato-jiro/</code></td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="s5">
+<h2>5. 記事の終わりに著者の紹介を出す</h2>
+<p>記事の終わりに、著者の番号を付けて貼ります。</p>
+<pre><code>[kashiwazaki_profilepage id="16" section="basic"]</code></pre>
+<figure class="screenshot">
+<img src="images/screenshots/shortcode-02-embed-basic.png" alt="基本情報だけを出したところ" class="lightbox-trigger">
+<figcaption>画面: 基本情報だけを出したところ</figcaption>
+</figure>
+<p>来歴が長いと、記事の終わりも長くなります。短くしたいときは、来歴を短めに書くか、著者の名前からプロフィールのページへリンクするだけにします。</p>
+</section>
+
+<section id="s6">
+<h2>6. 作ったものを並べて見せる</h2>
+<p><a href="custom-blocks.html">カスタムブロック</a>に、名前・説明・URL・画像を入れます。</p>
+<figure class="screenshot">
+<img src="images/screenshots/public-12-blocks.png" alt="公開中のツールを並べたところ" class="lightbox-trigger">
+<figcaption>画面: 公開中のツールを並べたところ</figcaption>
+</figure>
+<p>並び順を「動画・趣味を先に」にすると、カスタムブロックが前のほうに出ます。作ったものだけのページも作れます。</p>
+<pre><code>[kashiwazaki_profilepage section="tools"]</code></pre>
+</section>
+
+<section id="s7">
+<h2>公開する前の確かめ</h2>
+<ul>
+<li>氏名・肩書・日付に間違いはないか</li>
+<li>生年月日やメールなど、出したくないものが出ていないか（ログアウトした状態で見ます）</li>
+<li>リンクを押して、正しいページが開くか</li>
+<li>スマートフォンでも読みやすいか</li>
+<li>載せる写真や文章を、使ってよいか（本人や出版社の許可）</li>
+</ul>
+</section>
+
+        <nav class="page-nav">
+            <a href="update-uninstall.html" class="prev">更新・停止・削除</a>
+            <a href="faq.html" class="next">よくある質問</a>
+        </nav>
+
+        <footer class="manual-footer">
+            <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛 (Tsuyoshi Kashiwazaki)</a></p>
+            <p>プラグイン: Kashiwazaki SEO ProfilePage Maker v1.0.2</p>
+        </footer>
+    </main>
+
+    <div class="lightbox"></div>
+    <script src="js/manual.js?v=1"></script>
+</body>
+</html>

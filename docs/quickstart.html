@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>最初のプロフィールを作る - ProfilePage Maker マニュアル</title>
+    <link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+    <button class="hamburger-btn" aria-label="メニューを開く">&#9776;</button>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2 style="color:#fff;">ProfilePage Maker</h2>
+            <span class="version">v1.0.2</span>
+            <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
+        </div>
+        <ul>
+            <li><a href="index.html">概要</a></li>
+            <li><a href="setup.html">インストール・初期設定</a></li>
+            <li><a href="quickstart.html">最初のプロフィールを作る</a></li>
+            <li class="section-label">管理画面</li>
+            <li><a href="profile-list.html">プロフィール一覧</a></li>
+            <li><a href="profile.html">編集画面の見かた</a></li>
+            <li><a href="repeater.html">行を増やす欄と画像の使い方</a></li>
+            <li class="section-label">入力するタブ</li>
+            <li><a href="tab-basic.html">基本情報</a></li>
+            <li><a href="tab-identity.html">個人情報</a></li>
+            <li><a href="tab-contact.html">連絡先・SNS</a></li>
+            <li><a href="tab-career.html">経歴・所属</a></li>
+            <li><a href="tab-expertise.html">専門性・知識</a></li>
+            <li><a href="tab-works.html">著作・論文・特許</a></li>
+            <li><a href="custom-blocks.html">カスタムブロック</a></li>
+            <li><a href="tab-inquiry.html">お問い合わせ</a></li>
+            <li><a href="tab-media.html">画像・メディア</a></li>
+            <li class="section-label">公開と表示</li>
+            <li><a href="public-page.html">公開ページの見え方</a></li>
+            <li><a href="shortcode.html">ショートコードで埋め込む</a></li>
+            <li><a href="url-settings.html">URL の設定</a></li>
+            <li><a href="structured-data.html">構造化データ (JSON-LD)</a></li>
+            <li class="section-label">設定と管理</li>
+            <li><a href="settings.html">設定の画面（全項目）</a></li>
+            <li><a href="usage-screen.html">「使い方」の画面</a></li>
+            <li><a href="update-uninstall.html">更新・停止・削除</a></li>
+            <li class="section-label">困ったとき</li>
+            <li><a href="examples.html">目的別の使い方</a></li>
+            <li><a href="faq.html">よくある質問</a></li>
+            <li><a href="troubleshooting.html">トラブルシューティング</a></li>
+            <li><a href="glossary.html">用語集</a></li>
+        </ul>
+    </nav>
+
+    <main class="content">
+        <h1>最初のプロフィールを作る</h1>
+        <p class="lead">5 つの項目だけを入力して、まず 1 ページを公開します。残りの項目は、公開したあとに少しずつ足せます。</p>
+<figure class="infographic">
+<img src="images/infographics/quickstart-five.png" alt="最初に入れる 5 つの項目" class="lightbox-trigger">
+<figcaption>図: 最初に入れる 5 つの項目</figcaption>
+</figure>
+
+<section id="s1">
+<h2>1 ページ目を公開するまで</h2>
+<div class="step">
+<div class="step-number">1</div>
+<div class="step-content">
+<h3 style="margin-top:0">「新規プロフィール」を開く</h3>
+<p>左メニューの「新規プロフィール」か、一覧の「+ 新規プロフィール」を押します。はじめてのときは「+ 最初のプロフィールを作成」からも開けます。</p>
+<figure class="screenshot">
+<img src="images/screenshots/new-01-top.png" alt="新しいプロフィールを作る画面の先頭" class="lightbox-trigger">
+<figcaption>画面: 新しいプロフィールを作る画面の先頭</figcaption>
+</figure>
+<figure class="screenshot">
+<img src="images/screenshots/new-02-hint.png" alt="画面の上に「まずは最低限の 5 項目を入力してください」という案内が出ます" class="lightbox-trigger">
+<figcaption>画面: 画面の上に「まずは最低限の 5 項目を入力してください」という案内が出ます</figcaption>
+</figure>
+</div>
+</div>
+<div class="step">
+<div class="step-number">2</div>
+<div class="step-content">
+<h3 style="margin-top:0">氏名を入れる</h3>
+<p>いちばん上の大きな欄に、氏名を入れます。この欄だけは必ず入力します。ここに入れた名前が、ページの題名になります。</p>
+<figure class="screenshot">
+<img src="images/screenshots/new-03-auto-slug.png" alt="氏名を入れると、公開 URL の見本も変わります" class="lightbox-trigger">
+<figcaption>画面: 氏名を入れると、公開 URL の見本も変わります</figcaption>
+</figure>
+</div>
+</div>
+<div class="step">
+<div class="step-number">3</div>
+<div class="step-content">
+<h3 style="margin-top:0">URL スラッグを入れる</h3>
+<p>URL の最後に付く名前です。<code>yamada-hanako</code> のように、半角の英数字とハイフンで入れるのがおすすめです。空けておくと、氏名から自動で作られます（日本語の URL になります）。</p>
+<figure class="screenshot">
+<img src="images/screenshots/new-05-slug.png" alt="「公開 URL:」に、できあがる URL が出ます" class="lightbox-trigger">
+<figcaption>画面: 「公開 URL:」に、できあがる URL が出ます</figcaption>
+</figure>
+</div>
+</div>
+<div class="step">
+<div class="step-number">4</div>
+<div class="step-content">
+<h3 style="margin-top:0">肩書と自己紹介を入れる</h3>
+<p>「基本情報」のタブで、★推奨 と付いた「氏名 (表示用)」「現職 (肩書)」「自己紹介 (短文)」を入れます。自己紹介は 1〜3 行で十分です。</p>
+<figure class="screenshot">
+<img src="images/screenshots/new-04-recommended.png" alt="★推奨 の付いた項目から入れます" class="lightbox-trigger">
+<figcaption>画面: ★推奨 の付いた項目から入れます</figcaption>
+</figure>
+</div>
+</div>
+<div class="step">
+<div class="step-number">5</div>
+<div class="step-content">
+<h3 style="margin-top:0">顔写真を選ぶ</h3>
+<p>「画像・メディア」のタブを開き、「メインプロフィール画像 (顔写真)」の「画像を選択」を押して、写真を選びます。</p>
+<figure class="screenshot">
+<img src="images/screenshots/media-04-modal.png" alt="写真を選んで、右下の「選択」を押します" class="lightbox-trigger">
+<figcaption>画面: 写真を選んで、右下の「選択」を押します</figcaption>
+</figure>
+</div>
+</div>
+<div class="step">
+<div class="step-number">6</div>
+<div class="step-content">
+<h3 style="margin-top:0">公開する</h3>
+<p>画面の下に出ているバーの「作成して公開」を押します。</p>
+<figure class="screenshot">
+<img src="images/screenshots/new-06-sticky-dirty.png" alt="保存のバーは、画面のいちばん下にいつも出ています" class="lightbox-trigger">
+<figcaption>画面: 保存のバーは、画面のいちばん下にいつも出ています</figcaption>
+</figure>
+</div>
+</div>
+<div class="step">
+<div class="step-number">7</div>
+<div class="step-content">
+<h3 style="margin-top:0">ページを見る</h3>
+<p>「プロフィールを保存しました。」と出たら、見出しの横の「公開ページを表示」を押して、できあがりを確かめます。</p>
+<figure class="screenshot">
+<img src="images/screenshots/edit-13-saved.png" alt="保存できたときの表示" class="lightbox-trigger">
+<figcaption>画面: 保存できたときの表示</figcaption>
+</figure>
+</div>
+</div>
+</section>
+
+<section id="s2">
+<h2>まだ見せたくないとき</h2>
+<p>右側の「公開」の「状態」を「下書き」に変えると、下のボタンが「下書きとして保存」に変わります。下書きは、編集できる人だけが見られます。状態の違いは<a href="profile.html#status">編集画面の見かた</a>で説明しています。</p>
+</section>
+
+<section id="s3">
+<h2>次に入れるとよい項目</h2>
+<p>保存したあとの編集画面では、右側の「E-E-A-T 完成度」に「次の改善ポイント」が出ます。押すと、その項目のあるタブが開きます。</p>
+<figure class="screenshot">
+<img src="images/screenshots/edit-06-complete-missing.png" alt="足りない項目が、おすすめの順に出ます" class="lightbox-trigger">
+<figcaption>画面: 足りない項目が、おすすめの順に出ます</figcaption>
+</figure>
+<table>
+<thead><tr><th style="white-space:nowrap">目的</th><th>入れる項目</th><th style="white-space:nowrap">説明</th></tr></thead>
+<tbody>
+<tr><td>専門家だと伝えたい</td><td>専門分野・資格・スキル</td><td><a href="tab-expertise.html">専門性・知識</a>・<a href="tab-career.html">経歴・所属</a></td></tr>
+<tr><td>実績を見せたい</td><td>書籍・論文・取材・講演</td><td><a href="tab-works.html">著作・論文・特許</a></td></tr>
+<tr><td>本人のものだと示したい</td><td>SNS・ウェブサイト</td><td><a href="tab-contact.html">連絡先・SNS</a></td></tr>
+<tr><td>問い合わせにつなげたい</td><td>案内文・フォームの URL</td><td><a href="tab-inquiry.html">お問い合わせ</a></td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="s4">
+<h2>うまくいかないとき</h2>
+<ul>
+<li>「保存できません: タイトル(氏名)を入力してください。」と出る → いちばん上の氏名の欄が空です。入力して、もう一度保存してください。</li>
+<li>公開したのにページが見つからない → <a href="troubleshooting.html">トラブルシューティング</a>を見てください。</li>
+</ul>
+</section>
+
+        <nav class="page-nav">
+            <a href="setup.html" class="prev">インストール・初期設定</a>
+            <a href="profile-list.html" class="next">プロフィール一覧</a>
+        </nav>
+
+        <footer class="manual-footer">
+            <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛 (Tsuyoshi Kashiwazaki)</a></p>
+            <p>プラグイン: Kashiwazaki SEO ProfilePage Maker v1.0.2</p>
+        </footer>
+    </main>
+
+    <div class="lightbox"></div>
+    <script src="js/manual.js?v=1"></script>
+</body>
+</html>

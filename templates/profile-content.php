@@ -1,7 +1,7 @@
 <?php
 /**
  * Profile content template (rendered by KSPPM_Frontend: render)
- * Variables: $post_id, $data, $args
+ * Variables: $post_id, $data, $args, $display_name, $hide_name, $portrait_id
  */
 if ( ! defined( 'ABSPATH' ) ) exit;
 
@@ -14,24 +14,30 @@ $h_top        = 'h' . max( 1, min( 6, 1 + $ho ) );
 $h_section    = 'h' . max( 1, min( 6, 2 + $ho ) );
 $h_subsection = 'h' . max( 1, min( 6, 3 + $ho ) );
 
-$display_name = $data['full_name'] !== '' ? $data['full_name'] : ( ( $data['family_name'] ?? '' ) . ' ' . ( $data['given_name'] ?? '' ) );
-$display_name = trim( $display_name );
-if ( $display_name === '' ) $display_name = get_the_title( $post_id );
+// テーマの題名と同じ名前を省いた結果、ほかに出すものが無ければ、先頭の枠ごと出さない
+$show_hero = ! $hide_name || $portrait_id;
+foreach ( array( 'cover_image', 'name_kana', 'name_romaji', 'job_title', 'description' ) as $hero_key ) {
+	if ( ! empty( $data[ $hero_key ] ) ) $show_hero = true;
+}
 ?>
 
 <div class="ksppm-profile" id="ksppm-profile-<?php echo esc_attr( $post_id ); ?>">
 
-	<?php if ( $show( 'basic' ) ) : ?>
+	<?php if ( $show( 'basic' ) && $show_hero ) : ?>
 	<header class="ksppm-hero">
 		<?php if ( ! empty( $data['cover_image'] ) ) : ?>
 			<div class="ksppm-cover"><?php echo wp_get_attachment_image( absint( $data['cover_image'] ), 'large' ); ?></div>
 		<?php endif; ?>
-		<?php if ( ! empty( $data['main_image'] ) ) : ?>
-			<div class="ksppm-portrait"><?php echo wp_get_attachment_image( absint( $data['main_image'] ), 'medium', false, array( 'class' => 'ksppm-portrait-img' ) ); ?></div>
+		<?php if ( $portrait_id ) : ?>
+			<div class="ksppm-portrait"><?php echo wp_get_attachment_image( $portrait_id, 'medium', false, array( 'class' => 'ksppm-portrait-img' ) ); ?></div>
 		<?php endif; ?>
+		<?php if ( ! $hide_name ) : ?>
 		<<?php echo esc_attr( $h_top ); ?> class="ksppm-fullname"><?php echo esc_html( $display_name ); ?>
 			<?php if ( ! empty( $data['name_kana'] ) ) : ?><small class="ksppm-kana">（<?php echo esc_html( $data['name_kana'] ); ?>）</small><?php endif; ?>
 		</<?php echo esc_attr( $h_top ); ?>>
+		<?php elseif ( ! empty( $data['name_kana'] ) ) : ?>
+		<p class="ksppm-kana">（<?php echo esc_html( $data['name_kana'] ); ?>）</p>
+		<?php endif; ?>
 		<?php if ( ! empty( $data['name_romaji'] ) ) : ?><p class="ksppm-romaji"><?php echo esc_html( $data['name_romaji'] ); ?></p><?php endif; ?>
 		<?php if ( ! empty( $data['job_title'] ) ) : ?><p class="ksppm-jobtitle"><?php echo esc_html( $data['job_title'] ); ?></p><?php endif; ?>
 		<?php if ( ! empty( $data['description'] ) ) : ?>
@@ -40,8 +46,6 @@ if ( $display_name === '' ) $display_name = get_the_title( $post_id );
 	</header>
 	<?php endif; ?>
 
-	<?php // 目次 (.ksppm-toc) はユーザー指示で削除 (v0.0.19-beta、2026-05-25) — テーマ側の目次プラグインに任せる方針 ?>
-
 	<?php if ( $show( 'basic' ) && ! empty( $data['biography'] ) ) : ?>
 	<section class="ksppm-section ksppm-section-bio" id="ksppm-bio">
 		<<?php echo esc_attr( $h_section ); ?>><?php esc_html_e( '来歴', 'kashiwazaki-seo-profilepage-maker' ); ?></<?php echo esc_attr( $h_section ); ?>>
@@ -49,13 +53,20 @@ if ( $display_name === '' ) $display_name = get_the_title( $post_id );
 	</section>
 	<?php endif; ?>
 
-	<?php if ( $show( 'basic' ) ) : ?>
+	<?php if ( $show( 'basic' ) ) :
+		// 敬称は氏名の前後に添える (例: 教授 山田太郎 Ph.D.)
+		$name_with_title = trim( ( $data['honorific_prefix'] ?? '' ) . ' ' . $display_name . ' ' . ( $data['honorific_suffix'] ?? '' ) );
+		$gender_options  = KSPPM_Fields::get_all_fields()['gender']['options'];
+		$gender_label    = $gender_options[ $data['gender'] ?? '' ] ?? ( $data['gender'] ?? '' );
+		?>
 	<section class="ksppm-section ksppm-section-info" id="ksppm-info">
 		<<?php echo esc_attr( $h_section ); ?>><?php esc_html_e( '基本情報', 'kashiwazaki-seo-profilepage-maker' ); ?></<?php echo esc_attr( $h_section ); ?>>
 		<dl class="ksppm-dl">
-			<?php if ( ! empty( $display_name ) ) : ?><dt><?php esc_html_e( '氏名', 'kashiwazaki-seo-profilepage-maker' ); ?></dt><dd><?php echo esc_html( $display_name ); ?></dd><?php endif; ?>
+			<?php if ( ! empty( $display_name ) ) : ?><dt><?php esc_html_e( '氏名', 'kashiwazaki-seo-profilepage-maker' ); ?></dt><dd><?php echo esc_html( $name_with_title ); ?></dd><?php endif; ?>
 			<?php if ( ! empty( $data['name_kana'] ) ) : ?><dt><?php esc_html_e( 'ふりがな', 'kashiwazaki-seo-profilepage-maker' ); ?></dt><dd><?php echo esc_html( $data['name_kana'] ); ?></dd><?php endif; ?>
 			<?php if ( ! empty( $data['nickname'] ) ) : ?><dt><?php esc_html_e( 'ニックネーム', 'kashiwazaki-seo-profilepage-maker' ); ?></dt><dd><?php echo esc_html( $data['nickname'] ); ?></dd><?php endif; ?>
+			<?php if ( ! empty( $data['pronouns'] ) ) : ?><dt><?php esc_html_e( '代名詞', 'kashiwazaki-seo-profilepage-maker' ); ?></dt><dd><?php echo esc_html( $data['pronouns'] ); ?></dd><?php endif; ?>
+			<?php if ( ! empty( $data['show_gender'] ) && ! empty( $data['gender'] ) ) : ?><dt><?php esc_html_e( '性別', 'kashiwazaki-seo-profilepage-maker' ); ?></dt><dd><?php echo esc_html( $gender_label ); ?></dd><?php endif; ?>
 			<?php if ( ! empty( $data['show_birth_date'] ) && ! empty( $data['birth_place'] ) ) : ?><dt><?php esc_html_e( '出生地', 'kashiwazaki-seo-profilepage-maker' ); ?></dt><dd><?php echo esc_html( $data['birth_place'] ); ?></dd><?php endif; ?>
 			<?php if ( ! empty( $data['show_birth_date'] ) && ! empty( $data['birth_date'] ) ) : ?><dt><?php esc_html_e( '生年月日', 'kashiwazaki-seo-profilepage-maker' ); ?></dt><dd><?php echo esc_html( $data['birth_date'] ); ?></dd><?php endif; ?>
 			<?php // (v0.0.18-beta): show_nationality で表示制御 (default 1=ON で後方互換) ?>
@@ -65,6 +76,7 @@ if ( $display_name === '' ) $display_name = get_the_title( $post_id );
 			<?php if ( ! empty( $data['job_title'] ) ) : ?><dt><?php esc_html_e( '現職', 'kashiwazaki-seo-profilepage-maker' ); ?></dt><dd><?php echo esc_html( $data['job_title'] ); ?></dd><?php endif; ?>
 			<?php if ( ! empty( $data['show_email'] ) && ! empty( $data['email'] ) ) : ?><dt><?php esc_html_e( 'メール', 'kashiwazaki-seo-profilepage-maker' ); ?></dt><dd><a href="<?php echo esc_url( 'mailto:' . $data['email'] ); ?>"><?php echo esc_html( $data['email'] ); ?></a></dd><?php endif; ?>
 			<?php if ( ! empty( $data['show_telephone'] ) && ! empty( $data['telephone'] ) ) : ?><dt><?php esc_html_e( '電話', 'kashiwazaki-seo-profilepage-maker' ); ?></dt><dd><?php echo esc_html( $data['telephone'] ); ?></dd><?php endif; ?>
+			<?php if ( ! empty( $data['url'] ) ) : ?><dt><?php esc_html_e( 'ウェブサイト', 'kashiwazaki-seo-profilepage-maker' ); ?></dt><dd><a href="<?php echo esc_url( $data['url'] ); ?>" rel="me noopener" target="_blank"><?php echo esc_html( preg_replace( '#^https?://#i', '', untrailingslashit( rawurldecode( $data['url'] ) ) ) ); ?></a></dd><?php endif; ?>
 		</dl>
 	</section>
 	<?php endif; ?>
@@ -95,15 +107,17 @@ if ( $display_name === '' ) $display_name = get_the_title( $post_id );
 
 	<?php
 	// 経歴・実績系セクション (共通レンダー)
-	$render_repeater = function ( $title, $id, $items, $columns ) use ( $h_section ) {
+	// $notes: 名前の下に添える説明など (行の番号 => エスケープ済み HTML)
+	$render_repeater = function ( $title, $id, $items, $columns, $notes = array() ) use ( $h_section ) {
 		if ( empty( $items ) ) return;
 		// (v0.0.22-beta): url 列除外 + 名称セル anchor 化
-		// v0.0.24-beta: 全行で空の列 (image 等) は表ごと非表示 (ユーザー指示: 設定されてない場合は項目を出さない)
-		$display_columns = array_values( array_filter( $columns, function ( $c ) use ( $items ) {
+		// 全行で空の列 (image 等) は、列ごと出さない
+		$display_columns = array_values( array_filter( $columns, function ( $c ) use ( $items, $notes ) {
 			if ( $c['key'] === 'url' ) return false; // url は常に anchor に変換 (表示列ではない)
 			foreach ( $items as $row ) {
 				if ( ! empty( $row[ $c['key'] ] ) ) return true; // 1 行でも値あれば列表示
 			}
+			if ( $c['key'] === 'name' && array_filter( $notes ) ) return true; // 説明だけが入っている行も出す
 			return false; // 全行空 → 列ごと非表示
 		} ) );
 		// anchor_key は image を除く最初の text 列
@@ -115,21 +129,24 @@ if ( $display_name === '' ) $display_name = get_the_title( $post_id );
 			<table class="ksppm-table">
 				<thead><tr><?php foreach ( $display_columns as $c ) : ?><th><?php echo esc_html( $c['label'] ); ?></th><?php endforeach; ?></tr></thead>
 				<tbody>
-				<?php foreach ( $items as $row ) : $row_url = $row['url'] ?? ''; ?>
+				<?php foreach ( $items as $row_index => $row ) : $row_url = $row['url'] ?? ''; ?>
 					<tr>
 						<?php foreach ( $display_columns as $c ) : $v = $row[ $c['key'] ] ?? ''; ?>
 							<td>
-								<?php if ( $c['key'] === 'image' && $v ) : ?>
-									<?php echo wp_get_attachment_image( absint( $v ), 'thumbnail' ); ?>
+								<?php if ( $c['key'] === 'image' ) : // 画像を選んでいない行は 0 が入っているので、何も出さない ?>
+									<?php if ( $v ) echo wp_get_attachment_image( absint( $v ), 'thumbnail' ); ?>
 								<?php elseif ( $c['key'] === $anchor_key && $row_url !== '' ) : ?>
 									<?php
 									// name 空 + url あり の場合は URL ホスト名を fallback anchor text に
 									$anchor_text = $v !== '' ? $v : ( wp_parse_url( $row_url, PHP_URL_HOST ) ?: $row_url );
 									?>
 									<a href="<?php echo esc_url( $row_url ); ?>" target="_blank" rel="noopener"><?php echo esc_html( $anchor_text ); ?></a>
+								<?php elseif ( in_array( $c['key'], array( 'period', 'date', 'graduated_at', 'issued_at', 'expires_at', 'reg_no' ), true ) ) : ?>
+									<?php echo KSPPM_Frontend::nowrap_html( $v ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- nowrap_html でエスケープ済み ?>
 								<?php else : ?>
 									<?php echo esc_html( $v ); ?>
 								<?php endif; ?>
+								<?php if ( $c['key'] === $anchor_key && ! empty( $notes[ $row_index ] ) ) echo $notes[ $row_index ]; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- KSPPM_Frontend::note_html などでエスケープ済み ?>
 							</td>
 						<?php endforeach; ?>
 					</tr>
@@ -140,16 +157,31 @@ if ( $display_name === '' ) $display_name = get_the_title( $post_id );
 		<?php
 	};
 
+	// 行ごとに 1 つの値を作って集める / 行に表示用の値を足す
+	$collect = function ( $rows, $fn ) {
+		$out = array();
+		foreach ( is_array( $rows ) ? $rows : array() as $i => $row ) {
+			$out[ $i ] = is_array( $row ) ? $fn( $row ) : '';
+		}
+		return $out;
+	};
+	$with = function ( $rows, $key, $fn ) {
+		if ( ! is_array( $rows ) ) return array();
+		foreach ( $rows as $i => $row ) {
+			if ( is_array( $row ) ) $rows[ $i ][ $key ] = $fn( $row );
+		}
+		return $rows;
+	};
+	$date_with_update = function ( $row ) {
+		return KSPPM_Frontend::format_date_with_update( $row['date'] ?? '', $row['date_modified'] ?? '' );
+	};
+
 	if ( $show( 'career' ) ) :
 		// 在任期間: 開始日と終了日を 1 列にまとめて出す (現職で終了日が空の行は「開始日 ～ 現在」)。
-		$with_period = function ( $rows, $is_current ) {
-			if ( empty( $rows ) || ! is_array( $rows ) ) return array();
-			foreach ( $rows as $i => $row ) {
-				if ( is_array( $row ) ) {
-					$rows[ $i ]['period'] = KSPPM_Frontend::format_period( $row['start_date'] ?? '', $row['end_date'] ?? '', $is_current );
-				}
-			}
-			return $rows;
+		$with_period = function ( $rows, $is_current ) use ( $with ) {
+			return $with( $rows, 'period', function ( $row ) use ( $is_current ) {
+				return KSPPM_Frontend::format_period( $row['start_date'] ?? '', $row['end_date'] ?? '', $is_current );
+			} );
 		};
 		$render_repeater( __( '現職・所属', 'kashiwazaki-seo-profilepage-maker' ), 'ksppm-career', $with_period( $data['works_for'] ?? array(), true ), array(
 			array( 'key' => 'name', 'label' => __( '組織名', 'kashiwazaki-seo-profilepage-maker' ) ),
@@ -161,7 +193,9 @@ if ( $display_name === '' ) $display_name = get_the_title( $post_id );
 			array( 'key' => 'name', 'label' => __( '組織名', 'kashiwazaki-seo-profilepage-maker' ) ),
 			array( 'key' => 'role', 'label' => __( '役職', 'kashiwazaki-seo-profilepage-maker' ) ),
 			array( 'key' => 'period', 'label' => __( '在任期間', 'kashiwazaki-seo-profilepage-maker' ) ),
-		) );
+		), $collect( $data['past_career'] ?? array(), function ( $row ) {
+			return KSPPM_Frontend::note_html( $row['description'] ?? '' );
+		} ) );
 		$render_repeater( __( '学歴', 'kashiwazaki-seo-profilepage-maker' ), 'ksppm-alumni', $data['alumni_of'] ?? array(), array(
 			array( 'key' => 'name', 'label' => __( '学校名', 'kashiwazaki-seo-profilepage-maker' ) ),
 			array( 'key' => 'degree', 'label' => __( '学位', 'kashiwazaki-seo-profilepage-maker' ) ),
@@ -185,8 +219,9 @@ if ( $display_name === '' ) $display_name = get_the_title( $post_id );
 		$has_knows_about = ! empty( $data['knows_about'] );
 		$has_knows_language = ! empty( $data['knows_language'] );
 		// (v0.0.21-beta): integrate_skills_into_hobbies=ON 時は専門性セクションでの skills 重複表示を抑止
+		// 専門性だけを出すときは「趣味・特技」が出ないので、スキルはここに出す
 		$_ksppm_integrate = ! empty( get_option( KSPPM_OPTION_KEY, array() )['integrate_skills_into_hobbies'] );
-		$has_skills = ! empty( $data['skills'] ) && ! $_ksppm_integrate;
+		$has_skills = ! empty( $data['skills'] ) && ! ( $_ksppm_integrate && $section === 'all' );
 		if ( $has_knows_about || $has_knows_language || $has_skills ) :
 		?>
 		<section class="ksppm-section ksppm-section-expertise" id="ksppm-expertise">
@@ -260,6 +295,7 @@ if ( $display_name === '' ) $display_name = get_the_title( $post_id );
 						<?php if ( ! empty( $b['publisher'] ) ) : ?><p class="ksppm-book-pub"><?php echo esc_html( $b['publisher'] ); ?></p><?php endif; ?>
 						<?php if ( ! empty( $b['date'] ) ) : ?><p class="ksppm-book-date"><?php echo esc_html( $b['date'] ); ?></p><?php endif; ?>
 						<?php if ( ! empty( $b['isbn'] ) ) : ?><p class="ksppm-book-isbn">ISBN: <?php echo esc_html( $b['isbn'] ); ?></p><?php endif; ?>
+						<?php echo KSPPM_Frontend::note_html( $b['description'] ?? '', __( '概要', 'kashiwazaki-seo-profilepage-maker' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- 関数内でエスケープ済み ?>
 						<?php if ( ! empty( $b['url'] ) ) : ?><p><a href="<?php echo esc_url( $b['url'] ); ?>" target="_blank" rel="noopener" class="ksppm-btn"><?php esc_html_e( '詳細', 'kashiwazaki-seo-profilepage-maker' ); ?></a></p><?php endif; ?>
 					</div>
 				<?php endforeach; ?>
@@ -269,27 +305,34 @@ if ( $display_name === '' ) $display_name = get_the_title( $post_id );
 	endif;
 
 	if ( $show( 'works' ) ) :
-		$render_repeater( __( '学術論文', 'kashiwazaki-seo-profilepage-maker' ), 'ksppm-articles', $data['articles'] ?? array(), array(
+		$render_repeater( __( '学術論文', 'kashiwazaki-seo-profilepage-maker' ), 'ksppm-articles', $with( $data['articles'] ?? array(), 'date', $date_with_update ), array(
 			array( 'key' => 'image', 'label' => __( '論文サムネイル', 'kashiwazaki-seo-profilepage-maker' ) ),
 			array( 'key' => 'name', 'label' => __( 'タイトル', 'kashiwazaki-seo-profilepage-maker' ) ),
 			array( 'key' => 'publisher', 'label' => __( '出版誌', 'kashiwazaki-seo-profilepage-maker' ) ),
 			array( 'key' => 'doi', 'label' => __( 'DOI', 'kashiwazaki-seo-profilepage-maker' ) ),
 			array( 'key' => 'date', 'label' => __( '発行日', 'kashiwazaki-seo-profilepage-maker' ) ),
 			array( 'key' => 'url', 'label' => __( 'URL', 'kashiwazaki-seo-profilepage-maker' ) ),
-		) );
+		), $collect( $data['articles'] ?? array(), function ( $row ) {
+			$pdf = ! empty( $row['pdf_url'] ) ? ' <a class="ksppm-pdf-link" href="' . esc_url( $row['pdf_url'] ) . '" target="_blank" rel="noopener">' . esc_html__( 'PDF', 'kashiwazaki-seo-profilepage-maker' ) . '</a>' : '';
+			return $pdf . KSPPM_Frontend::note_html( $row['abstract'] ?? '', __( '要旨', 'kashiwazaki-seo-profilepage-maker' ) );
+		} ) );
 		$render_repeater( __( '特許', 'kashiwazaki-seo-profilepage-maker' ), 'ksppm-patents', $data['patents'] ?? array(), array(
 			array( 'key' => 'image', 'label' => __( '特許図面', 'kashiwazaki-seo-profilepage-maker' ) ),
 			array( 'key' => 'name', 'label' => __( '特許名', 'kashiwazaki-seo-profilepage-maker' ) ),
 			array( 'key' => 'patent_no', 'label' => __( '特許番号', 'kashiwazaki-seo-profilepage-maker' ) ),
+			array( 'key' => 'app_no', 'label' => __( '出願番号', 'kashiwazaki-seo-profilepage-maker' ) ),
 			array( 'key' => 'date', 'label' => __( '日付', 'kashiwazaki-seo-profilepage-maker' ) ),
 			array( 'key' => 'url', 'label' => __( 'URL', 'kashiwazaki-seo-profilepage-maker' ) ),
-		) );
+		), $collect( $data['patents'] ?? array(), function ( $row ) {
+			return KSPPM_Frontend::note_html( $row['description'] ?? '', __( '説明', 'kashiwazaki-seo-profilepage-maker' ) );
+		} ) );
 		$render_repeater( __( '商標登録', 'kashiwazaki-seo-profilepage-maker' ), 'ksppm-trademarks', $data['trademarks'] ?? array(), array(
 			array( 'key' => 'name', 'label' => __( '商標名', 'kashiwazaki-seo-profilepage-maker' ) ),
 			array( 'key' => 'reg_no', 'label' => __( '登録番号', 'kashiwazaki-seo-profilepage-maker' ) ),
+			array( 'key' => 'date', 'label' => __( '出願日', 'kashiwazaki-seo-profilepage-maker' ) ),
 			array( 'key' => 'classes', 'label' => __( '区分', 'kashiwazaki-seo-profilepage-maker' ) ),
 		) );
-		$render_repeater( __( '取材・執筆・監修', 'kashiwazaki-seo-profilepage-maker' ), 'ksppm-media', $data['media_mentions'] ?? array(), array(
+		$render_repeater( __( '取材・執筆・監修', 'kashiwazaki-seo-profilepage-maker' ), 'ksppm-media', $with( $data['media_mentions'] ?? array(), 'date', $date_with_update ), array(
 			// v0.0.23-beta: publisher は法人名 = メディア運営会社
 			array( 'key' => 'image', 'label' => __( 'サムネイル', 'kashiwazaki-seo-profilepage-maker' ) ),
 			array( 'key' => 'title', 'label' => __( 'タイトル / メディア名', 'kashiwazaki-seo-profilepage-maker' ) ),
@@ -299,7 +342,13 @@ if ( $display_name === '' ) $display_name = get_the_title( $post_id );
 			array( 'key' => 'date', 'label' => __( '掲載日', 'kashiwazaki-seo-profilepage-maker' ) ),
 			array( 'key' => 'url', 'label' => __( 'URL', 'kashiwazaki-seo-profilepage-maker' ) ),
 		) );
-		$render_repeater( __( '講演・セミナー', 'kashiwazaki-seo-profilepage-maker' ), 'ksppm-speeches', $data['speeches'] ?? array(), array(
+		$speeches = $with( $data['speeches'] ?? array(), 'date', function ( $row ) {
+			return KSPPM_Frontend::format_event_date( $row['date'] ?? '', $row['end_date'] ?? '' );
+		} );
+		$speeches = $with( $speeches, 'location', function ( $row ) {
+			return KSPPM_Frontend::format_place( $row['location'] ?? '', $row['address'] ?? '' );
+		} );
+		$render_repeater( __( '講演・セミナー', 'kashiwazaki-seo-profilepage-maker' ), 'ksppm-speeches', $speeches, array(
 			array( 'key' => 'image', 'label' => __( 'イベント画像', 'kashiwazaki-seo-profilepage-maker' ) ),
 			array( 'key' => 'name', 'label' => __( 'イベント名', 'kashiwazaki-seo-profilepage-maker' ) ),
 			array( 'key' => 'organizer', 'label' => __( '主催', 'kashiwazaki-seo-profilepage-maker' ) ),
@@ -371,8 +420,14 @@ if ( $display_name === '' ) $display_name = get_the_title( $post_id );
 						$contact_text
 					);
 				}
+				// 文の中にリンクにできる言葉が無いときは、文の下にフォームへのリンクを出す
+				$show_form_link = ! empty( $data['contact_form_url'] ) && ! empty( $contact_form_anchor )
+					&& false === strpos( html_entity_decode( $contact_text ), html_entity_decode( esc_url( $data['contact_form_url'] ) ) );
 				?>
 				<p><?php echo wp_kses_post( $contact_text ); ?></p>
+				<?php if ( $show_form_link ) : ?>
+				<p><a href="<?php echo esc_url( $data['contact_form_url'] ); ?>"><?php esc_html_e( 'お問い合わせフォーム', 'kashiwazaki-seo-profilepage-maker' ); ?></a></p>
+				<?php endif; ?>
 			<?php elseif ( ! empty( $data['contact_form_url'] ) ) : ?>
 				<p><a href="<?php echo esc_url( $data['contact_form_url'] ); ?>"><?php esc_html_e( 'お問い合わせフォーム', 'kashiwazaki-seo-profilepage-maker' ); ?></a></p>
 			<?php endif; ?>

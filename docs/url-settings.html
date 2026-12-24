@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>設定（全オプション） - ProfilePage Maker マニュアル</title>
+    <title>URL の設定 - ProfilePage Maker マニュアル</title>
     <link rel="stylesheet" href="css/style.css?v=1">
 </head>
 <body>
@@ -11,123 +11,192 @@
     <nav class="sidebar">
         <div class="sidebar-header">
             <h2 style="color:#fff;">ProfilePage Maker</h2>
-            <span class="version">v1.0.1</span>
+            <span class="version">v1.0.2</span>
             <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
         </div>
         <ul>
             <li><a href="index.html">概要</a></li>
             <li><a href="setup.html">インストール・初期設定</a></li>
-            <li><a href="profile.html">プロフィールの作成・編集</a></li>
+            <li><a href="quickstart.html">最初のプロフィールを作る</a></li>
+            <li class="section-label">管理画面</li>
+            <li><a href="profile-list.html">プロフィール一覧</a></li>
+            <li><a href="profile.html">編集画面の見かた</a></li>
+            <li><a href="repeater.html">行を増やす欄と画像の使い方</a></li>
+            <li class="section-label">入力するタブ</li>
+            <li><a href="tab-basic.html">基本情報</a></li>
+            <li><a href="tab-identity.html">個人情報</a></li>
+            <li><a href="tab-contact.html">連絡先・SNS</a></li>
+            <li><a href="tab-career.html">経歴・所属</a></li>
+            <li><a href="tab-expertise.html">専門性・知識</a></li>
+            <li><a href="tab-works.html">著作・論文・特許</a></li>
+            <li><a href="custom-blocks.html">カスタムブロック</a></li>
+            <li><a href="tab-inquiry.html">お問い合わせ</a></li>
+            <li><a href="tab-media.html">画像・メディア</a></li>
+            <li class="section-label">公開と表示</li>
+            <li><a href="public-page.html">公開ページの見え方</a></li>
+            <li><a href="shortcode.html">ショートコードで埋め込む</a></li>
+            <li><a href="url-settings.html">URL の設定</a></li>
             <li><a href="structured-data.html">構造化データ (JSON-LD)</a></li>
-            <li><a href="url-settings.html">設定（全オプション）</a></li>
-            <li><a href="custom-blocks.html">カスタムブロックとショートコード</a></li>
+            <li class="section-label">設定と管理</li>
+            <li><a href="settings.html">設定の画面（全項目）</a></li>
+            <li><a href="usage-screen.html">「使い方」の画面</a></li>
+            <li><a href="update-uninstall.html">更新・停止・削除</a></li>
+            <li class="section-label">困ったとき</li>
+            <li><a href="examples.html">目的別の使い方</a></li>
+            <li><a href="faq.html">よくある質問</a></li>
             <li><a href="troubleshooting.html">トラブルシューティング</a></li>
+            <li><a href="glossary.html">用語集</a></li>
         </ul>
     </nav>
 
     <main class="content">
-        <h1>設定（全オプション）</h1>
-        <p class="lead">「設定」タブは <strong>基本設定 / 構造化データ (JSON-LD) / 投稿タイプ挙動 / 表示オプション</strong> の 4 つのカードで構成されています。このページではすべてのオプションを初期値つきで解説します。この画面の変更には管理者権限 (manage_options) が必要です。</p>
+        <h1>URL の設定</h1>
+        <p class="lead">プロフィールの URL は、プレフィックスとスラッグの 2 つで決まります。設定で言葉を増やす方法と、あとから変えたときの動きを説明します。</p>
+<figure class="infographic">
+<img src="images/infographics/url-parts.png" alt="URL の 3 つの部分" class="lightbox-trigger">
+<figcaption>図: URL の 3 つの部分</figcaption>
+</figure>
 
-        <section>
-            <h2>1. 基本設定</h2>
-            <p>ショートコードを ID 省略で使ったときに表示される「代表プロフィール」を指定します。</p>
-            <table>
-                <thead><tr><th>オプション</th><th>形式</th><th>初期値</th><th>説明</th></tr></thead>
-                <tbody>
-                    <tr><td>メインプロフィール</td><td>選択</td><td>最新を自動選択</td><td><code>[kashiwazaki_profilepage]</code> を ID 省略で使ったときに表示されるプロフィール。未指定なら最新の公開プロフィールが使われます。</td></tr>
-                </tbody>
-            </table>
-        </section>
+<section id="s1">
+<h2>URL の形</h2>
+<pre><code>https://example.com/profile/yamada-hanako/</code></pre>
+<table>
+<thead><tr><th style="white-space:nowrap">部分</th><th style="white-space:nowrap">例</th><th>どこで決めるか</th></tr></thead>
+<tbody>
+<tr><td>サイト</td><td><code>example.com</code></td><td>サイトの住所です。このプラグインでは変えません</td></tr>
+<tr><td>プレフィックス</td><td><code>profile</code></td><td><a href="settings.html">設定</a>で言葉を登録し、プロフィールごとに選びます</td></tr>
+<tr><td>スラッグ</td><td><code>yamada-hanako</code></td><td>プロフィールの編集画面で入れます</td></tr>
+</tbody>
+</table>
+</section>
 
-        <section>
-            <h2>2. 構造化データ (JSON-LD)</h2>
-            <p>schema.org の ProfilePage + Person の出力、speakable、パンくずを制御します。出力される型の詳細は「<a href="structured-data.html">構造化データ (JSON-LD)</a>」を参照してください。</p>
-            <figure class="screenshot">
-                <img src="images/screenshots/04-settings-jsonld.png" alt="設定画面の基本設定と構造化データ (JSON-LD) セクション" class="lightbox-trigger">
-                <figcaption>図: 基本設定と構造化データ (JSON-LD) の設定カード</figcaption>
-            </figure>
-            <table>
-                <thead><tr><th>オプション</th><th>形式</th><th>初期値</th><th>説明</th></tr></thead>
-                <tbody>
-                    <tr><td>JSON-LD を出力する</td><td>チェック</td><td>ON</td><td>ProfilePage + Person 構造化データをフロントに自動出力します。OFF で SEO 機能を完全に止められます。</td></tr>
-                    <tr><td>出力位置</td><td>選択 (wp_head / wp_footer)</td><td>wp_head (推奨)</td><td>通常は wp_head。テーマやキャッシュ系プラグインと head 出力が衝突する場合のみ wp_footer を選びます。</td></tr>
-                    <tr><td>speakable プロパティを出力する</td><td>チェック</td><td>ON</td><td>AI 音声読み上げ (LLMO) 向けの speakable 指定を、プロフィールの見出し・概要に付与します。</td></tr>
-                    <tr><td>BreadcrumbList を自動出力する</td><td>チェック</td><td>ON</td><td>パンくず構造化データ (ホーム → プロフィール → 個人名) を自動出力します。</td></tr>
-                </tbody>
-            </table>
-        </section>
+<section id="s2">
+<h2>プレフィックスを増やす</h2>
+<div class="step">
+<div class="step-number">1</div>
+<div class="step-content">
+<h3 style="margin-top:0">設定の「URL と編集できる人」を開く</h3>
+<p>「URL プレフィックス」の表に、いま使える言葉が並んでいます。</p>
+<figure class="screenshot">
+<img src="images/screenshots/url-01-registry.png" alt="profile と team が登録されているところ" class="lightbox-trigger">
+<figcaption>画面: <code>profile</code> と <code>team</code> が登録されているところ</figcaption>
+</figure>
+</div>
+</div>
+<div class="step">
+<div class="step-number">2</div>
+<div class="step-content">
+<h3 style="margin-top:0">空いている欄に言葉を入れる</h3>
+<p>空いた欄は、一度に 3 つまで出ます。<code>company/staff</code> のように、2 段の形も使えます。</p>
+<figure class="screenshot">
+<img src="images/screenshots/url-02-add.png" alt="新しい言葉を入れたところ" class="lightbox-trigger">
+<figcaption>画面: 新しい言葉を入れたところ</figcaption>
+</figure>
+</div>
+</div>
+<div class="step">
+<div class="step-number">3</div>
+<div class="step-content">
+<h3 style="margin-top:0">「設定を保存」を押す</h3>
+<p>「設定を保存しました。」と出れば登録できています。</p>
+</div>
+</div>
+<div class="step">
+<div class="step-number">4</div>
+<div class="step-content">
+<h3 style="margin-top:0">プロフィールで選ぶ</h3>
+<p>プロフィールの編集画面を開き、「URL プレフィックス」で新しい言葉を選んで保存します。</p>
+<figure class="screenshot">
+<img src="images/screenshots/edit-02-slug.png" alt="編集画面の URL の部分" class="lightbox-trigger">
+<figcaption>画面: 編集画面の URL の部分</figcaption>
+</figure>
+</div>
+</div>
+<h3>使える言葉の決まり</h3>
+<table>
+<thead><tr><th style="white-space:nowrap">決まり</th><th style="white-space:nowrap">内容</th></tr></thead>
+<tbody>
+<tr><td>使える文字</td><td>半角の英数字と <code>-</code> <code>_</code> <code>/</code>。大文字は小文字に変わります</td></tr>
+<tr><td>数</td><td>最大 20 件</td></tr>
+<tr><td>使えない言葉</td><td>WordPress が使っている名前（<code>wp-admin</code>、<code>feed</code> など）と、すでにある固定ページと同じ URL</td></tr>
+<tr><td>消せない言葉</td><td><code>profile</code>（最初から登録されています）と、使用中のもの</td></tr>
+</tbody>
+</table>
+<p>「使用中」の列には、その言葉を使っているプロフィールの数が出ます。</p>
+<h3>消すとき</h3>
+<p>欄を空にして「設定を保存」を押します。使用中のものは消せません。先に、そのプロフィールのプレフィックスを別のものに変えてください。</p>
+</section>
 
-        <section>
-            <h2>3. 投稿タイプ挙動</h2>
-            <p>プロフィール投稿タイプが WordPress 内でどう振る舞うか、および公開 URL の構造を設定します。</p>
+<section id="s3">
+<h2>登録できないときのメッセージ</h2>
+<figure class="screenshot">
+<img src="images/screenshots/url-03-messages.png" alt="3 種類のメッセージ" class="lightbox-trigger">
+<figcaption>画面: 3 種類のメッセージ</figcaption>
+</figure>
+<table>
+<thead><tr><th>メッセージ</th><th>意味と、すること</th></tr></thead>
+<tbody>
+<tr><td>プレフィックス「team」は 3 件のプロフィールが使用中のため削除できません。先に各プロフィールのプレフィックスを変更してください。</td><td>使っているプロフィールがあります。編集画面で別のものに変えてから消します</td></tr>
+<tr><td>プレフィックス「contact」は既存の固定ページと同名のため登録できません。</td><td>同じ URL の固定ページがあります。別の言葉にします</td></tr>
+<tr><td>「wp-admin」は登録できません。使える文字は半角英数と - _ / で、WordPress が使っている名前は選べません。</td><td>使えない文字が入っているか、WordPress が使っている名前です。別の言葉にします</td></tr>
+</tbody>
+</table>
+</section>
 
-            <h3>URL プレフィックス・レジストリ</h3>
-            <p>プロフィールページの親ディレクトリ (プレフィックス) を複数登録できます。各プロフィールの編集画面で、ここに登録したプレフィックスを 1 つ選択します。</p>
-            <figure class="screenshot">
-                <img src="images/screenshots/04b-settings-url.png" alt="URL プレフィックス・レジストリと挙動モードの設定" class="lightbox-trigger">
-                <figcaption>図: URL プレフィックス・レジストリ (profile / people …) と挙動モード</figcaption>
-            </figure>
-            <ul>
-                <li><code>profile</code> はデフォルトとして常に登録され、<strong>削除できません</strong>。</li>
-                <li>使える文字は英数・<code>-</code>・<code>_</code>・<code>/</code>。<code>team/about</code> のような多段プレフィックスも可能です。</li>
-                <li>予約 slug (<code>wp-admin</code> / <code>feed</code> 等) や既存の固定ページ名は自動的に拒否されます。</li>
-                <li>公開 URL は <code>http://example.com/{プレフィックス}/{スラッグ}/</code> の形になります。</li>
-                <li>最大 20 件まで登録できます。空欄の行は未登録として無視されます。</li>
-                <li><strong>使用中のプレフィックスは削除できません。</strong> 先に各プロフィールの選択を変更してください。</li>
-                <li>プレフィックスを変更しても、旧 URL から新 URL へ 301 リダイレクトされ、SEO 評価が引き継がれます。</li>
-            </ul>
+<section id="s4">
+<h2>スラッグの決めかた</h2>
+<ul>
+<li>半角の英数字とハイフンで、<code>yamada-hanako</code> のように、名前をつなげるのがおすすめです。</li>
+<li>日本語も使えますが、URL を貼り付けたときに <code>%E5%B1%B1…</code> のような長い記号になることがあります。</li>
+<li>空けておくと、タイトルから自動で作られます。</li>
+<li>同じ名前がすでにあるときは、後ろに <code>-2</code> のような番号が付きます。</li>
+</ul>
+</section>
 
-            <table>
-                <thead><tr><th>オプション</th><th>形式</th><th>初期値</th><th>説明</th></tr></thead>
-                <tbody>
-                    <tr><td>URL プレフィックス・レジストリ</td><td>テキスト (複数行)</td><td>profile</td><td>上記参照。最大 20 件。</td></tr>
-                    <tr><td>ルート URL (/{スラッグ}/) で公開する</td><td>チェック</td><td>OFF (非推奨)</td><td>後方互換用。プレフィックスが 1 件でも登録されていれば (＝常時) ルート公開は併用されません。通常は不要です。</td></tr>
-                    <tr><td>挙動モード</td><td>選択</td><td>プラグイン独自 CPT (推奨)</td><td>下表の 3 モード。3 モードとも動作確認済み (HTTP 200) で、データを壊さずに切り替えできます。変更時は CPT を再登録し、リライトルールを自動再生成します。</td></tr>
-                </tbody>
-            </table>
+<section id="redirect">
+<h2>あとから変えたとき</h2>
+<p>公開中のプロフィールのプレフィックスやスラッグを変えると、前の URL を開いた人は、自動で新しい URL へ転送されます。検索エンジンには「引っ越した」という知らせ（301）として伝わります。</p>
+<table>
+<thead><tr><th>変えたとき</th><th>前の URL を開くと</th></tr></thead>
+<tbody>
+<tr><td>公開中に変えた</td><td>新しい URL へ転送されます</td></tr>
+<tr><td>下書きのあいだに変えた</td><td>転送されません（まだだれも見ていないためです）</td></tr>
+<tr><td>前の URL を、別のプロフィールや固定ページが使っている</td><td>転送せずに、そのページが出ます</td></tr>
+</tbody>
+</table>
+</section>
 
-            <h3>挙動モードの 3 種類</h3>
-            <table>
-                <thead><tr><th>モード</th><th>説明</th></tr></thead>
-                <tbody>
-                    <tr><td>プラグイン独自 CPT (推奨)</td><td>administrator / editor ロールに専用権限を付与し、WordPress 組み込み権限と独立して動作します。テーマに依存しません。</td></tr>
-                    <tr><td>投稿型 (post)</td><td>WordPress 投稿の権限・テーマの single レイアウトを継承します。既存ブログ運用に同居させやすいモードです。</td></tr>
-                    <tr><td>固定ページ型 (page)</td><td>WordPress 固定ページの権限・階層 (親ページ / メニュー順) を継承します。静的なプロフィールに最適です。</td></tr>
-                </tbody>
-            </table>
-        </section>
+<section id="s6">
+<h2>「/{スラッグ}/ の URL からもプロフィールを開けるようにする」</h2>
+<p>オンにすると、<code>https://<wbr>example.<wbr>com/<wbr>yamada-hanako/</code> のように、プレフィックスの無い URL を開いた人を、正しい URL へ転送します。以前、プレフィックスの無い URL で公開していたサイトのための設定です。ふつうはオフのままで使います。</p>
+</section>
 
-        <section>
-            <h2>4. 表示オプション</h2>
-            <p>フロントでのプロフィール表示の構成 (スキルの統合表示・SNS リンクの見た目・セクション順序) を設定します。</p>
-            <table>
-                <thead><tr><th>オプション</th><th>形式</th><th>初期値</th><th>説明</th></tr></thead>
-                <tbody>
-                    <tr><td>「趣味・特技」セクションに「スキル」を統合表示する</td><td>チェック</td><td>OFF</td><td>OFF: スキルは「専門性・知識」セクションのみに表示。ON: 「趣味・特技」セクションにスキル一覧＋趣味テキストをまとめて表示し、「専門性」側のスキル重複表示を抑えます。</td></tr>
-                    <tr><td>SNS / 外部プロフィール リンクに文字ラベルを表示する</td><td>チェック</td><td>OFF</td><td>OFF: アイコンのみ表示 (シンプル)。ON: アイコン＋ラベルテキストを並べて表示します。</td></tr>
-                    <tr><td>セクション表示順序 プリセット</td><td>選択</td><td>標準</td><td>下記 2 種。anchor id (#ksppm-bio 等) は維持されるため、既存リンクとの互換性があります。</td></tr>
-                </tbody>
-            </table>
+<section id="s7">
+<h2>プレフィックスだけの URL</h2>
+<p><code>https://<wbr>example.<wbr>com/<wbr>profile/</code> のように、プレフィックスだけの URL には、自動ではページができません。人の一覧を出したいときは、スラッグを <code>profile</code> にした固定ページを作ります。そこに、1 人ずつのプロフィールへのリンクや<a href="shortcode.html">ショートコード</a>を並べてください。プロフィールのページは、今までどおり開けます。</p>
+<div class="callout callout-note">
+<div class="callout-title">作る順番</div>
+<p>新しいプレフィックスで同じことをするときは、先に設定でプレフィックスを登録し、そのあとで固定ページを作ります。固定ページが先にあると、同じ名前のプレフィックスは登録できません。</p>
+</div>
+</section>
 
-            <h3>表示順プリセットの 2 種類</h3>
-            <table>
-                <thead><tr><th>プリセット</th><th>セクションの並び順</th></tr></thead>
-                <tbody>
-                    <tr><td>標準 (default)</td><td>経歴 → 専門性 → 書籍 → 論文 → 特許 → 商標 → 取材 → 講演 → ツール → 動画 → 趣味</td></tr>
-                    <tr><td>page7 風 (page7_like)</td><td>来歴 → 基本情報 → SNS → 動画 → 現職 → 経歴 → 趣味 → ツール → 商標 → 論文 → 書籍 → 取材 → 講演</td></tr>
-                </tbody>
-            </table>
-        </section>
+<section id="s8">
+<h2>パーマリンク設定について</h2>
+<p>WordPress の「設定」→「パーマリンク」は、「基本」以外（「投稿名」など）にしておくと、<code>/<wbr>profile/<wbr>yamada-hanako/</code> の形の URL になります。「基本」のときは、<code>?</code> の付いた URL でページが開きます。設定の画面に「このサイトはパーマリンクが「基本」のため…」という案内が出たら、この状態です。</p>
+<figure class="screenshot">
+<img src="images/screenshots/url-05-permalink.png" alt="「投稿名」を選んだところ" class="lightbox-trigger">
+<figcaption>画面: 「投稿名」を選んだところ</figcaption>
+</figure>
+</section>
 
         <nav class="page-nav">
-            <a href="structured-data.html" class="prev">&laquo; 構造化データ (JSON-LD)</a>
-            <a href="custom-blocks.html" class="next">カスタムブロックとショートコード &raquo;</a>
+            <a href="shortcode.html" class="prev">ショートコードで埋め込む</a>
+            <a href="structured-data.html" class="next">構造化データ (JSON-LD)</a>
         </nav>
 
         <footer class="manual-footer">
             <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛 (Tsuyoshi Kashiwazaki)</a></p>
-            <p>プラグイン: Kashiwazaki SEO ProfilePage Maker v1.0.1</p>
+            <p>プラグイン: Kashiwazaki SEO ProfilePage Maker v1.0.2</p>
         </footer>
     </main>
 

@@ -423,10 +423,6 @@ details.ksppm-details-schema[open] summary { color: var(--ksppm-color-primary); 
 	align-items: center;
 	gap: var(--ksppm-space-xs);
 }
-.ksppm-repeater-add::before {
-	content: '+';
-	font-weight: 700;
-}
 
 .ksppm-repeater-row[style*="display: none"],
 .ksppm-repeater template { display: none !important; }
@@ -652,10 +648,14 @@ details.ksppm-details-schema[open] summary { color: var(--ksppm-color-primary); 
 	align-items: center;
 	margin: 0;
 }
+.ksppm-list-search-form .button-link { white-space: nowrap; }
 
 /* 一覧画面 テーブル列 */
 .ksppm-col-status { width: 120px; }
 .ksppm-col-actions { width: 260px; }
+
+/* 設定画面: URL プレフィックスの表の「使用中」の列 */
+.ksppm-col-inuse { width: 72px; white-space: nowrap; }
 
 /* 使い方画面 */
 .ksppm-usage-table { max-width: 700px; }
@@ -756,13 +756,14 @@ details.ksppm-details-schema[open] summary { color: var(--ksppm-color-primary); 
 .ksppm-field > .ksppm-repeater {
 	max-width: 720px;
 	width: 100%;
+	box-sizing: border-box;
 }
 .ksppm-field > .description {
 	grid-column: 2 / -1;
 }
 /* wysiwyg だけは label の下に来る方が見やすい */
 .ksppm-field--wysiwyg {
-	grid-template-columns: 1fr;
+	grid-template-columns: minmax(0, 1fr);
 }
 .ksppm-field--wysiwyg > label {
 	padding-top: 0;
@@ -776,7 +777,7 @@ details.ksppm-details-schema[open] summary { color: var(--ksppm-color-primary); 
 }
 /* repeater フィールドは label を上に */
 .ksppm-field--repeater {
-	grid-template-columns: 1fr;
+	grid-template-columns: minmax(0, 1fr);
 }
 .ksppm-field--repeater > label {
 	padding-top: 0;
@@ -810,7 +811,7 @@ details.ksppm-details-schema[open] summary { color: var(--ksppm-color-primary); 
 }
 /* blocks フィールドも1列レイアウト (label 上、UI 下) */
 .ksppm-field--blocks {
-	grid-template-columns: 1fr;
+	grid-template-columns: minmax(0, 1fr);
 }
 .ksppm-field--blocks > label {
 	padding-top: 0;

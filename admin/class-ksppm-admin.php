@@ -46,7 +46,7 @@ class KSPPM_Admin {
 				'statusPublish'      => __( '公開', 'kashiwazaki-seo-profilepage-maker' ),
 				'statusDraft'        => __( '下書き', 'kashiwazaki-seo-profilepage-maker' ),
 				'statusPrivate'      => __( '非公開', 'kashiwazaki-seo-profilepage-maker' ),
-				'statusPending'      => __( '保留中', 'kashiwazaki-seo-profilepage-maker' ),
+				'statusPending'      => __( 'レビュー待ち', 'kashiwazaki-seo-profilepage-maker' ),
 				'clickToCopy'        => __( 'クリックでコピー', 'kashiwazaki-seo-profilepage-maker' ),
 				// (custom blocks) ブロックUI
 				'blockAdd'           => __( 'ブロックを追加', 'kashiwazaki-seo-profilepage-maker' ),
@@ -298,12 +298,12 @@ class KSPPM_Admin {
 		if ( empty( $mappings ) ) return;
 		?>
 		<details class="ksppm-schema-map">
-			<summary><?php esc_html_e( 'このタブの構造化データ (schema.org) マッピング', 'kashiwazaki-seo-profilepage-maker' ); ?></summary>
+			<summary><?php esc_html_e( 'このタブの項目と構造化データ (schema.org) の対応', 'kashiwazaki-seo-profilepage-maker' ); ?></summary>
 			<table class="ksppm-schema-map-table">
 				<thead>
 					<tr>
-						<th><?php esc_html_e( 'フィールド', 'kashiwazaki-seo-profilepage-maker' ); ?></th>
-						<th><?php esc_html_e( 'schema.org プロパティ', 'kashiwazaki-seo-profilepage-maker' ); ?></th>
+						<th><?php esc_html_e( '項目', 'kashiwazaki-seo-profilepage-maker' ); ?></th>
+						<th><?php esc_html_e( '構造化データでの名前', 'kashiwazaki-seo-profilepage-maker' ); ?></th>
 					</tr>
 				</thead>
 				<tbody>
@@ -565,7 +565,7 @@ class KSPPM_Admin {
 			return;
 		}
 		$data = KSPPM_Meta::get_all( $post->ID );
-		$score = self::calc_eeat_score( $data );
+		$score = self::calc_eeat_score( $data, KSPPM_Meta::get_portrait_id( $post->ID, $data ) );
 		?>
 		<div class="ksppm-eeat-score">
 			<div><strong>Experience:</strong> <progress max="100" value="<?php echo esc_attr( $score['experience'] ); ?>"></progress> <?php echo esc_html( $score['experience'] ); ?>%</div>
@@ -602,12 +602,11 @@ class KSPPM_Admin {
 	 */
 	public static function missing_items( $post, $data ) {
 		$items = array();
-		$thumb_id = get_post_thumbnail_id( $post->ID );
-		// アイキャッチ画像
-		if ( ! $thumb_id ) {
+		// 顔写真 (メインプロフィール画像。空ならアイキャッチ画像が使われる)
+		if ( ! KSPPM_Meta::get_portrait_id( $post->ID, $data ) ) {
 			$items[] = array(
-				'label' => __( 'アイキャッチ画像を追加 (顔写真推奨)', 'kashiwazaki-seo-profilepage-maker' ),
-				'link'  => '#ksppm-thumbnail-section',
+				'label' => __( '顔写真 (メインプロフィール画像) を追加', 'kashiwazaki-seo-profilepage-maker' ),
+				'link'  => '#ksppm-tab-media',
 			);
 		}
 		// 自己紹介
@@ -655,7 +654,7 @@ class KSPPM_Admin {
 		return $items;
 	}
 
-	public static function calc_eeat_score( $data ) {
+	public static function calc_eeat_score( $data, $portrait_id = 0 ) {
 		$exp = 0;
 		if ( ! empty( $data['works_for'] ) ) $exp += 30;
 		if ( ! empty( $data['past_career'] ) ) $exp += 20;
@@ -682,7 +681,7 @@ class KSPPM_Admin {
 		$has_public_contact = ( ! empty( $data['email'] ) && $show_email )
 			|| ( ! empty( $data['telephone'] ) && $show_telephone );
 		if ( $has_public_contact ) $trust += 25;
-		if ( ! empty( $data['main_image'] ) ) $trust += 25;
+		if ( $portrait_id || ! empty( $data['main_image'] ) ) $trust += 25;
 		if ( ! empty( $data['url'] ) ) $trust += 15;
 		if ( ! empty( $data['description'] ) ) $trust += 15;
 		if ( ! empty( $data['contact_text'] ) || ! empty( $data['contact_form_url'] ) ) $trust += 20;

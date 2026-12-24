@@ -40,6 +40,8 @@ class KSPPM_CPT {
 		add_filter( 'post_type_link', array( __CLASS__, 'filter_permalink' ), 10, 2 );
 		// 2) /{post_name}/ を CPT にマッチさせる rewrite rule を追加 (bottom priority で page 優先)
 		add_action( 'init', array( __CLASS__, 'add_root_rewrite' ), 11 );
+		// 2b) 保存済みの URL 規則が今の設定と食い違っていたら作り直す (全プラグインの登録が終わった後に確かめる)
+		add_action( 'wp_loaded', array( __CLASS__, 'sync_rewrite_rules' ), 20 );
 		// 3) canonical redirect ループ回避: query_var が CPT の場合のみ redirect を完全 short-circuit
 		add_action( 'parse_request', array( __CLASS__, 'disable_canonical_for_cpt' ), 999 );
 		// 4) CPT slug が無い時は page にフォールバック
@@ -94,7 +96,27 @@ class KSPPM_CPT {
 	 *      OFF 時は WP コア default の `/?ksppm_profile={slug}/` または `/{prefix}/{slug}/` (rewrite_slug option) が使われる。
 	 */
 	public static function add_root_rewrite() {
+		foreach ( self::get_rewrite_rules() as $regex => $priority ) {
+			add_rewrite_rule( $regex, self::rewrite_query(), $priority );
+		}
+	}
+
+	/**
+	 * プロフィール用の URL 規則が問い合わせに変換される先。
+	 */
+	protected static function rewrite_query() {
+		return 'index.php?' . KSPPM_CPT . '=$matches[1]';
+	}
+
+	/**
+	 * 今の設定で必要な URL 規則の一覧 (正規表現 => 優先度)。
+	 * 登録 (add_root_rewrite) と、保存済みの規則との照合 (sync_rewrite_rules) の両方がこれを使う。
+	 *
+	 * @return array<string,string>
+	 */
+	public static function get_rewrite_rules() {
 		$settings = get_option( KSPPM_OPTION_KEY, array() );
+		$rules    = array();
 
 		// (multiprefix): 登録済みプレフィックス全てに rewrite rule を追加。
 		// V2 longest-match: 多段 (team/about) と単段 (profile) が両方登録され得るため、
@@ -110,11 +132,7 @@ class KSPPM_CPT {
 			if ( $prefix === '' ) {
 				continue;
 			}
-			add_rewrite_rule(
-				'^' . preg_quote( $prefix, '#' ) . '/([^/]+)/?$',
-				'index.php?' . KSPPM_CPT . '=$matches[1]',
-				'top'
-			);
+			$rules[ '^' . preg_quote( $prefix, '#' ) . '/([^/]+)/?$' ] = 'top';
 			$has_prefix_rule = true;
 		}
 
@@ -126,15 +144,165 @@ class KSPPM_CPT {
 		// post/page 優先解決と協調する。/{slug}/ が CPT に解決された場合は canonical_redirect が
 		// 投稿の現プレフィックス URL (/profile/{slug}/) へ 301 し、旧 URL の SEO 資産を保全する。
 		$enabled = isset( $settings['root_rewrite_enabled'] ) ? (int) $settings['root_rewrite_enabled'] : 0;
-		if ( ! $enabled ) {
+		if ( $enabled ) {
+			$rules['^([^/]+)/?$'] = $has_prefix_rule ? 'bottom' : 'top';
+		}
+		return $rules;
+	}
+
+	/**
+	 * 保存済みの URL 規則 (option rewrite_rules) を、今の設定に合わせる。
+	 *
+	 * 設定を保存したリクエストの中で flush_rewrite_rules() を呼んでも、そのときメモリにあるのは
+	 * 保存前の設定で登録した規則なので、足したプレフィックスの規則は書き込まれない。
+	 * そこで、規則の登録がすべて終わった wp_loaded の時点で、保存済みの規則と必要な規則を比べ、
+	 * 違うときだけ作り直す。設定の保存後だけでなく、プラグインの更新・再有効化の後も同じ経路で直る。
+	 */
+	public static function sync_rewrite_rules() {
+		if ( wp_installing() ) {
 			return;
 		}
-		$root_priority = $has_prefix_rule ? 'bottom' : 'top';
-		add_rewrite_rule(
-			'^([^/]+)/?$',
-			'index.php?' . KSPPM_CPT . '=$matches[1]',
-			$root_priority
-		);
+		$gap = self::rewrite_rules_gap();
+		// 多言語プラグインなどが規則を書き換えるサイトでは、作り直しても同じ食い違いが残る。
+		// 直前の作り直しで残った食い違いと同じなら何もしない (表示のたびに作り直さない)。
+		if ( $gap === '' || get_transient( 'ksppm_rewrite_gap' ) === $gap ) {
+			return;
+		}
+		flush_rewrite_rules( false );
+		$gap = self::rewrite_rules_gap();
+		if ( $gap !== '' ) {
+			set_transient( 'ksppm_rewrite_gap', $gap, DAY_IN_SECONDS );
+		}
+	}
+
+	/**
+	 * 保存済みの URL 規則のうちプロフィール用のものと、今の設定で必要なものの食い違い。
+	 * 同じなら空文字、違えばその内容を表す文字列を返す。
+	 * 規則がまだ保存されていないとき (基本パーマリンク、または次の表示で WordPress が作るとき) は同じとみなす。
+	 *
+	 * @return string
+	 */
+	protected static function rewrite_rules_gap() {
+		$stored = get_option( 'rewrite_rules' );
+		if ( ! is_array( $stored ) || empty( $stored ) ) {
+			return '';
+		}
+		$have = array_keys( $stored, self::rewrite_query(), true );
+		$want = array_keys( self::get_rewrite_rules() );
+		sort( $have );
+		sort( $want );
+		return $have === $want ? '' : md5( wp_json_encode( array( $have, $want ) ) );
+	}
+
+	/**
+	 * URL から受け取ったスラッグを、データベースの post_name と同じ形にそろえる。
+	 *
+	 * 日本語などのスラッグは post_name に %e5%b1%b1… の形 (小文字) で保存される。一方、受け取る側では
+	 * サーバーの構成や URL の書き方によって「山田太郎」に戻した形や %E5%B1%B1… (大文字) で届くことがある。
+	 * WordPress の WP_Query が name に対して行うのと同じ変換を通し、どの形で届いても同じ値にする。
+	 *
+	 * @param string $slug 受け取ったスラッグ
+	 * @return string
+	 */
+	public static function normalize_request_slug( $slug ) {
+		return (string) sanitize_title_for_query( (string) $slug );
+	}
+
+	/**
+	 * スラッグから公開中のプロフィールの ID を引く (無ければ 0)。
+	 *
+	 * @param string $slug 受け取ったスラッグ (どの形でもよい)
+	 * @return int
+	 */
+	protected static function find_published_profile( $slug ) {
+		$slug = self::normalize_request_slug( $slug );
+		if ( $slug === '' ) {
+			return 0;
+		}
+		global $wpdb;
+		return (int) $wpdb->get_var( $wpdb->prepare(
+			"SELECT ID FROM {$wpdb->posts} WHERE post_type = %s AND post_name = %s AND post_status = 'publish' LIMIT 1",
+			KSPPM_CPT,
+			$slug
+		) );
+	}
+
+	/**
+	 * スラッグから、いま見ている人が見てよい「非公開」のプロフィールの ID を引く (無ければ 0)。
+	 * 見てよいのは、管理者・編集者と、作った本人。それ以外の人には、これまでどおり 404 を返す。
+	 *
+	 * @param string $slug 受け取ったスラッグ (どの形でもよい)
+	 * @return int
+	 */
+	protected static function find_readable_private_profile( $slug ) {
+		$slug = self::normalize_request_slug( $slug );
+		if ( $slug === '' || ! is_user_logged_in() ) {
+			return 0;
+		}
+		global $wpdb;
+		$id = (int) $wpdb->get_var( $wpdb->prepare(
+			"SELECT ID FROM {$wpdb->posts} WHERE post_type = %s AND post_name = %s AND post_status = 'private' LIMIT 1",
+			KSPPM_CPT,
+			$slug
+		) );
+		return $id && current_user_can( 'read_post', $id ) ? $id : 0;
+	}
+
+	/**
+	 * 前のスラッグから、公開中のプロフィールの ID を引く (無ければ 0)。
+	 * 前のスラッグは、公開中のプロフィールのスラッグを変えたときに WordPress が _wp_old_slug に残している。
+	 * 同じスラッグを使っていたプロフィールが複数あるときは、最後に使っていたものを返す。
+	 *
+	 * @param string $slug   開かれた URL のスラッグ
+	 * @param string $prefix 開かれた URL のプレフィックス。そのプロフィールが使ったことのあるものだけを当てる。
+	 *                       空文字なら、プレフィックスの無い形 (/{slug}/ と ?ksppm_profile=) として問わない
+	 * @return int
+	 */
+	protected static function find_profile_by_old_slug( $slug, $prefix ) {
+		$slug = self::normalize_request_slug( $slug );
+		if ( $slug === '' ) {
+			return 0;
+		}
+		global $wpdb;
+		$ids = $wpdb->get_col( $wpdb->prepare(
+			"SELECT p.ID FROM {$wpdb->postmeta} m INNER JOIN {$wpdb->posts} p ON p.ID = m.post_id
+			WHERE m.meta_key = '_wp_old_slug' AND m.meta_value = %s
+			AND p.post_type = %s AND p.post_status = 'publish' AND p.post_name <> %s
+			ORDER BY m.meta_id DESC",
+			$slug,
+			KSPPM_CPT,
+			$slug
+		) );
+		foreach ( $ids as $id ) {
+			if ( $prefix === '' || self::has_used_prefix( (int) $id, $prefix ) ) {
+				return (int) $id;
+			}
+		}
+		return 0;
+	}
+
+	/**
+	 * 公開中の通常の投稿が、前に使っていたスラッグか。
+	 */
+	protected static function is_old_slug_of_post( $slug ) {
+		global $wpdb;
+		return (bool) $wpdb->get_var( $wpdb->prepare(
+			"SELECT p.ID FROM {$wpdb->postmeta} m INNER JOIN {$wpdb->posts} p ON p.ID = m.post_id
+			WHERE m.meta_key = '_wp_old_slug' AND m.meta_value = %s
+			AND p.post_type = 'post' AND p.post_status = 'publish' LIMIT 1",
+			self::normalize_request_slug( $slug )
+		) );
+	}
+
+	/**
+	 * そのプロフィールが、今または以前に使っていたプレフィックスか。
+	 */
+	protected static function has_used_prefix( $post_id, $prefix ) {
+		if ( $prefix === self::get_post_url_prefix( $post_id ) ) {
+			return true;
+		}
+		$history = get_post_meta( $post_id, KSPPM_META_PREFIX . 'url_prefix_history', true );
+		return is_array( $history ) && in_array( $prefix, $history, true );
 	}
 
 	/**
@@ -265,7 +433,10 @@ class KSPPM_CPT {
 			$prefix = self::get_url_prefix();
 		}
 
-		if ( $prefix !== '' ) {
+		if ( ! get_option( 'permalink_structure' ) ) {
+			// パーマリンク設定が「基本」のサイトでは /{prefix}/{slug}/ の形は開けないので、問い合わせ形式にする
+			$url = home_url( '/?' . KSPPM_CPT . '=' . self::encode_slug( $post_name ) );
+		} elseif ( $prefix !== '' ) {
 			$base = '/' . $prefix . '/' . $post_name . '/';
 			$url  = home_url( $base );
 		} elseif ( $enabled ) {
@@ -273,11 +444,19 @@ class KSPPM_CPT {
 			$url  = home_url( $base );
 		} else {
 			// root_rewrite_enabled=OFF かつ prefix 空: ルート公開を opt-out して query URL に切替
-			$url = home_url( '/?' . KSPPM_CPT . '=' . rawurlencode( $post_name ) );
+			$url = home_url( '/?' . KSPPM_CPT . '=' . self::encode_slug( $post_name ) );
 		}
 		// Polylang/WPML 等の多言語プラグインが
 		// 言語別 URL に書き換え可能な filter hook を提供。default は home_url() そのまま。
 		return apply_filters( 'ksppm_profile_permalink', $url, $post_name, $prefix );
+	}
+
+	/**
+	 * スラッグを問い合わせの値として使える形にする。
+	 * post_name はすでに %e5… の形のことがあるので、いったん戻してから 1 回だけ変換する (二重の変換を防ぐ)。
+	 */
+	protected static function encode_slug( $post_name ) {
+		return rawurlencode( rawurldecode( (string) $post_name ) );
 	}
 
 	/**
@@ -293,9 +472,12 @@ class KSPPM_CPT {
 	 *         - 誤プレフィックス /people/{slug} だが投稿は /team/ を使用 (両方登録済なら CPT に解決) → canonical 301
 	 *         - 登録済みの旧プレフィックス経由アクセス (legacy)
 	 *         - root_rewrite 互換の /{slug}/ アクセス
+	 *       ただし、開かれたプレフィックスを一度も使っていないプロフィールで、その URL を前に使っていた
+	 *       別のプロフィールがあるときは、前に使っていた方へ送る。
 	 *   (B) singular CPT で解決していない (= 登録レジストリから外れた旧プレフィックス等で 404) →
 	 *       パス末尾セグメントを slug として CPT を直接解決し、先頭セグメントが
 	 *       その投稿の _ksppm_url_prefix_history に含まれるなら現プレフィックスへ 301 (S3-1/S3-2)。
+	 *       今のスラッグで見つからなければ、変更前のスラッグとして探す。
 	 *
 	 * ループ防止: 現在の URL が正規 URL と一致する場合は redirect しない ((A) の現プレフィックス一致時)。
 	 */
@@ -329,7 +511,13 @@ class KSPPM_CPT {
 		};
 		$request_path = $strip_home( $request_path );
 
-		$post_id = 0;
+		// 開かれた URL を、プレフィックスとスラッグに分ける
+		$segs       = explode( '/', trim( (string) $request_path, '/' ) );
+		$req_slug   = (string) array_pop( $segs );
+		$req_prefix = implode( '/', $segs );
+
+		$post_id       = 0;
+		$from_old_slug = false; // 変更前のスラッグで見つけたか
 
 		// (A) 通常解決: 現在 singular CPT を表示しているなら queried_object から post_id 取得。
 		// (M2): post_status='publish' のみ対象 (下書き/pending を 301 しない、二重防御)。
@@ -337,32 +525,39 @@ class KSPPM_CPT {
 			$obj = get_queried_object();
 			if ( $obj instanceof WP_Post && $obj->post_type === KSPPM_CPT && $obj->post_status === 'publish' ) {
 				$post_id = (int) $obj->ID;
+				if ( $req_prefix !== '' && ! self::has_used_prefix( $post_id, $req_prefix ) ) {
+					$old_id = self::find_profile_by_old_slug( $req_slug, $req_prefix );
+					if ( $old_id ) {
+						$post_id       = $old_id;
+						$from_old_slug = true;
+					}
+				}
 			}
 		}
 
 		// (B) 履歴経路: singular CPT に解決していない (登録外の旧 prefix 等で 404)。
 		// is_404() に限定し、200 で解決した通常 page/post への余計な DB クエリ・誤転送を避ける。
 		if ( ! $post_id && is_404() ) {
-			$path = trim( (string) $request_path, '/' );
-			if ( $path !== '' && strpos( $path, '/' ) !== false ) {
-				$segs       = explode( '/', $path );
-				$cand_slug  = array_pop( $segs );
-				$cand_prefix = implode( '/', $segs );
-				if ( $cand_slug !== '' && preg_match( '/^[a-z0-9\-_]+$/i', $cand_slug ) ) {
-					global $wpdb;
-					$cid = (int) $wpdb->get_var( $wpdb->prepare(
-						"SELECT ID FROM {$wpdb->posts} WHERE post_type = %s AND post_name = %s AND post_status = 'publish' LIMIT 1",
-						KSPPM_CPT,
-						$cand_slug
-					) );
-					if ( $cid ) {
-						$hist = get_post_meta( $cid, KSPPM_META_PREFIX . 'url_prefix_history', true );
-						if ( is_array( $hist ) && in_array( $cand_prefix, $hist, true ) ) {
-							$post_id = $cid;
-						}
-					}
+			if ( $req_prefix !== '' ) {
+				$cid = self::find_published_profile( $req_slug );
+				if ( $cid && self::has_used_prefix( $cid, $req_prefix ) ) {
+					$post_id = $cid;
+				} else {
+					$post_id = self::find_profile_by_old_slug( $req_slug, $req_prefix );
+				}
+			} elseif ( $req_slug === '' ) {
+				// /?ksppm_profile={変更前のスラッグ}
+				$query_slug = isset( $_GET[ KSPPM_CPT ] ) ? wp_unslash( $_GET[ KSPPM_CPT ] ) : '';
+				$post_id    = is_string( $query_slug ) ? self::find_profile_by_old_slug( $query_slug, '' ) : 0;
+			} else {
+				// /{変更前のスラッグ}/ は、ルートの URL でも開ける設定のときだけ。
+				// 通常の投稿が同じスラッグを前に使っていたら、投稿の URL だったので WordPress の転送に任せる。
+				$settings = get_option( KSPPM_OPTION_KEY, array() );
+				if ( ! empty( $settings['root_rewrite_enabled'] ) && ! self::is_old_slug_of_post( $req_slug ) ) {
+					$post_id = self::find_profile_by_old_slug( $req_slug, '' );
 				}
 			}
+			$from_old_slug = $post_id && self::normalize_request_slug( $req_slug ) !== get_post_field( 'post_name', $post_id );
 		}
 
 		if ( ! $post_id ) return;
@@ -376,7 +571,8 @@ class KSPPM_CPT {
 		// 正規 URL 自体が query 形式 (prefix 空 + root_rewrite OFF) の特殊ケースは
 		// path 比較が成立しないため redirect しない (誤転送・ループ防止)
 		$canonical_query = wp_parse_url( $canonical_url, PHP_URL_QUERY );
-		if ( ! empty( $canonical_query ) && strpos( (string) $canonical_query, KSPPM_CPT . '=' ) !== false ) return;
+		// (変更前のスラッグから来たときは、行き先のスラッグが必ず違うのでループしない)
+		if ( ! $from_old_slug && ! empty( $canonical_query ) && strpos( (string) $canonical_query, KSPPM_CPT . '=' ) !== false ) return;
 
 		// (m1): canonical_path も home 相対化し、request_path と同じ基準で比較する。
 		$canonical_path = $strip_home( wp_parse_url( $canonical_url, PHP_URL_PATH ) );
@@ -385,8 +581,9 @@ class KSPPM_CPT {
 		// query 形式 (?ksppm_profile=) を正規化する目的の redirect のみ行い、
 		// それ以外の query (?replytocom / ?amp / ?utm_* / 他プラグインの表示切替等) は温存する
 		// (これらを 301 で全削除するとコメント返信・AMP・解析・連携機能を壊すため)。
-		$req_norm = '/' . trim( (string) $request_path, '/' ) . '/';
-		$can_norm = '/' . trim( (string) $canonical_path, '/' ) . '/';
+		// %e5 と %E5 (大文字小文字の違い) や、日本語のまま届いた URL を別物と数えないよう、元の文字に戻して比べる。
+		$req_norm = '/' . trim( rawurldecode( (string) $request_path ), '/' ) . '/';
+		$can_norm = '/' . trim( rawurldecode( (string) $canonical_path ), '/' ) . '/';
 		if ( $req_norm === $can_norm ) {
 			// path は既に正規。query に ksppm_profile= が無ければ redirect しない (query 温存)。
 			if ( empty( $request_query ) || strpos( (string) $request_query, KSPPM_CPT . '=' ) === false ) {
@@ -407,13 +604,24 @@ class KSPPM_CPT {
 	 *   2) 全プロフィール投稿 (trash/auto-draft 除く) に _ksppm_url_prefix 未設定なら付与:
 	 *      - 旧 url_prefix が非空 → その値 (既存 URL /{旧prefix}/{slug}/ を維持)。
 	 *      - 旧 url_prefix が空    → profile (案X: 全投稿が最低 profile 配下に出る)。
-	 *   3) multiprefix_migrated=1、flush_rewrite_rules。
+	 *   3) multiprefix_migrated=1。
 	 * 旧 url_prefix / url_prefix_history キーはロールバック保険として残す。
 	 */
 	public static function maybe_migrate_multiprefix() {
 		$settings = get_option( KSPPM_OPTION_KEY, array() );
 		if ( ! is_array( $settings ) ) $settings = array();
-		if ( ! empty( $settings['multiprefix_migrated'] ) ) return;
+
+		// パンくずの初期値は、1.0.1 まではオンだった。値を保存していない使用中のサイトで急に消えないよう、
+		// 設定がすでにあればオン、まだ何も無ければ (新しいサイト) 今の初期値のオフを書き込む。
+		$breadcrumb_unsaved = ! isset( $settings['enable_breadcrumb'] );
+		if ( $breadcrumb_unsaved ) {
+			$settings['enable_breadcrumb'] = array() === $settings ? 0 : 1;
+		}
+
+		if ( ! empty( $settings['multiprefix_migrated'] ) ) {
+			if ( $breadcrumb_unsaved ) update_option( KSPPM_OPTION_KEY, $settings );
+			return;
+		}
 
 		$default = self::default_url_prefix();
 		$legacy  = ! empty( $settings['url_prefix'] ) ? self::normalize_url_prefix( (string) $settings['url_prefix'] ) : '';
@@ -466,15 +674,10 @@ class KSPPM_CPT {
 			}
 		}
 
-		// 3) フラグ + flush
+		// 3) フラグ
 		$settings['multiprefix_migrated'] = 1;
 		update_option( KSPPM_OPTION_KEY, $settings );
-
-		add_action( 'shutdown', function () {
-			if ( function_exists( 'flush_rewrite_rules' ) ) {
-				flush_rewrite_rules( false );
-			}
-		} );
+		// URL 規則は、このあとの wp_loaded で sync_rewrite_rules() が今の設定に合わせる。
 	}
 
 	/**
@@ -500,14 +703,7 @@ class KSPPM_CPT {
 		}
 		// 単一セグメントのみ対象 (prefix 付きは fallback_to_cpt が正規処理)
 		if ( $path === '' || strpos( $path, '/' ) !== false ) return $do;
-		if ( ! preg_match( '/^[a-z0-9\-_]+$/i', $path ) ) return $do;
-		global $wpdb;
-		$found = $wpdb->get_var( $wpdb->prepare(
-			"SELECT ID FROM {$wpdb->posts} WHERE post_type = %s AND post_name = %s AND post_status = 'publish' LIMIT 1",
-			KSPPM_CPT,
-			$path
-		) );
-		return $found ? false : $do; // CPT プロフィール slug → guess 抑止 (404)、それ以外は通常 guess
+		return self::find_published_profile( $path ) ? false : $do; // CPT プロフィール slug → guess 抑止 (404)、それ以外は通常 guess
 	}
 
 	/**
@@ -684,6 +880,11 @@ class KSPPM_CPT {
 			return;
 		}
 
+		// ここから先はデータベースの post_name と比べるので、同じ形にそろえる。
+		// (日本語のスラッグが元の文字に戻った形で届くサーバーで、公開中のプロフィールが 404 になるのを防ぐ)
+		$raw_slug = $slug;
+		$slug     = self::normalize_request_slug( $slug );
+
 		global $wpdb;
 		// F02: prefix 経由でない (通常パス) 場合のみ post/page を優先解決する。
 		//   prefix 配下 (/{prefix}/{slug}/) は CPT 名前空間なので post/page 優先をスキップし、
@@ -731,13 +932,9 @@ class KSPPM_CPT {
 
 		// (3) CPT 検索 — $wpdb 直クエリで WP の認可/フィルタ層を完全 bypass
 		// behavior=custom 時に WP_Query 認可で 0 件返却される事故への対応
-		// post_status は publish のみに限定 (draft/private 漏洩防止)、編集権認可は Frontend: render で別途実施
-		// ($wpdb は上の post/page 検索ブロックで既に global 宣言済)
-		$found = $wpdb->get_var( $wpdb->prepare(
-			"SELECT ID FROM {$wpdb->posts} WHERE post_type = %s AND post_name = %s AND post_status = 'publish' LIMIT 1",
-			KSPPM_CPT,
-			$slug
-		) );
+		// 公開中のものに限定する (下書き・非公開の漏洩防止)。非公開は、見てよい人が開いたときだけ
+		$found = self::find_published_profile( $slug );
+		if ( ! $found ) $found = self::find_readable_private_profile( $slug );
 		if ( $found ) {
 			// CPT 投稿が見つかった → query_vars を CPT に正規化 (pagename 経路で来た場合の補正)
 			$request->query_vars[ KSPPM_CPT ] = $slug;
@@ -756,9 +953,9 @@ class KSPPM_CPT {
 			//   prefix は CPT 専用名前空間なので、本来の prefix 付きパスのまま 404 に委譲する
 			//   (page へのフォールバックはしない)。通常パスは従来どおり pagename へ委譲。
 			if ( $prefixed_cpt ) {
-				$request->query_vars['pagename'] = trailingslashit( $prefix ) . $slug;
+				$request->query_vars['pagename'] = trailingslashit( $prefix ) . $raw_slug;
 			} else {
-				$request->query_vars['pagename'] = $slug;
+				$request->query_vars['pagename'] = $raw_slug;
 			}
 		}
 	}
@@ -777,17 +974,12 @@ class KSPPM_CPT {
 		// the_posts hook では posts が空配列のときだけ注入 (取得済なら何もしない)
 		if ( ! empty( $posts ) ) return $posts;
 		$slug = $query->query_vars['name'] ?? ( $query->query_vars[ KSPPM_CPT ] ?? '' );
-		if ( empty( $slug ) ) return $posts;
+		if ( empty( $slug ) || ! is_scalar( $slug ) ) return $posts;
 
-		global $wpdb;
-		$post_id = $wpdb->get_var( $wpdb->prepare(
-			"SELECT ID FROM {$wpdb->posts} WHERE post_type = %s AND post_name = %s AND post_status = 'publish' LIMIT 1",
-			KSPPM_CPT,
-			$slug
-		) );
-		if ( empty( $post_id ) ) return $posts;
+		$post_id = self::find_published_profile( $slug );
+		if ( ! $post_id ) return $posts;
 
-		$post = get_post( (int) $post_id );
+		$post = get_post( $post_id );
 		if ( ! $post || $post->post_status !== 'publish' ) return $posts;
 
 		// 注入 + WP_Query の状態を整合

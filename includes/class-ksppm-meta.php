@@ -26,6 +26,7 @@ class KSPPM_Meta {
 		// save() メソッド本体は将来の再活用 (REST 経由保存等) のため残置。
 		// add_action( 'save_post_' . KSPPM_CPT, array( __CLASS__, 'save' ), 10, 2 ); // disabled, see T9/T16
 		add_action( 'rest_api_init', array( __CLASS__, 'register_rest_meta' ) );
+		add_action( 'rest_after_insert_' . KSPPM_CPT, array( __CLASS__, 'set_new_profile_defaults' ), 10, 3 );
 	}
 
 	/**
@@ -45,6 +46,34 @@ class KSPPM_Meta {
 	 */
 	public static function get_restored_data() {
 		return self::$restored_form_data;
+	}
+
+	/**
+	 * ページと構造化データに出す氏名。氏名 (表示用) → 姓 + 名 → タイトル の順で、入力のあるものを使う。
+	 *
+	 * @param int   $post_id プロフィール投稿 ID
+	 * @param array $data    get_all() の戻り値
+	 * @return string
+	 */
+	public static function get_display_name( $post_id, $data ) {
+		$name = (string) ( $data['full_name'] ?? '' );
+		if ( $name === '' ) {
+			$name = trim( ( $data['family_name'] ?? '' ) . ' ' . ( $data['given_name'] ?? '' ) );
+		}
+		return $name !== '' ? $name : (string) get_the_title( $post_id );
+	}
+
+	/**
+	 * プロフィールの顔写真として使う画像の ID (無ければ 0)。
+	 * メインプロフィール画像が空なら、アイキャッチ画像を使う。
+	 *
+	 * @param int   $post_id プロフィール投稿 ID
+	 * @param array $data    get_all() の戻り値
+	 * @return int
+	 */
+	public static function get_portrait_id( $post_id, $data ) {
+		$main = absint( $data['main_image'] ?? 0 );
+		return $main ? $main : (int) get_post_thumbnail_id( $post_id );
 	}
 
 	/**
@@ -231,13 +260,22 @@ class KSPPM_Meta {
 
 	/**
 	 * (v0.0.18-beta): save() と sanitize_repeater() の dead code を削除。
-	 * 旧 save_post hook 経路は v5.34 時代の v0.0.13-beta で nonce action 不一致で常時 return する dead code 化されていた。
+	 * 旧 save_post hook 経路は 以前の版で nonce action 不一致で常時 return する dead code 化されていた。
 	 * sanitize_repeater も KSPPM_Settings 側に同一実装が存在し、KSPPM_Settings: handle_save が single source of truth として機能。
 	 * save() を完全削除することで:
 	 *   - dead code 排除 (保守性向上)
 	 *   - sanitize_repeater 二重実装解消 (T7 と統合)
 	 * 旧 save() の sanitize 仕様は KSPPM_Settings: handle_save に移植済。
 	 */
+
+	/**
+	 * REST API で作った新しいプロフィールも、編集画面で作ったときと同じく、国籍の公開はオフから始める。
+	 */
+	public static function set_new_profile_defaults( $post, $request, $creating ) {
+		if ( $creating && ! metadata_exists( 'post', $post->ID, KSPPM_META_PREFIX . 'show_nationality' ) ) {
+			update_post_meta( $post->ID, KSPPM_META_PREFIX . 'show_nationality', 0 );
+		}
+	}
 
 	public static function register_rest_meta() {
 		foreach ( KSPPM_Fields::get_all_fields() as $key => $field ) {

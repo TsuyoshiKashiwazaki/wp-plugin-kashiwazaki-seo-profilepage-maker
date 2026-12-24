@@ -7,6 +7,7 @@
 	$(function () {
 		initTabs();
 		initTabBadges();
+		initChecklistLinks();
 		initImageFields();
 		initBlocks();
 		initRepeaters();
@@ -47,6 +48,18 @@
 				$nav.find('a[href="' + last + '"]').trigger('click');
 			}
 		} catch (e) {}
+	}
+
+	/* 「次の改善ポイント」のリンク: 該当するタブを開いて、そこまで移動する */
+	function initChecklistLinks() {
+		$('.ksppm-checklist__items').on('click', 'a[href^="#ksppm-tab-"]', function (e) {
+			var $tab = $('.ksppm-tab-nav a[href="' + $(this).attr('href') + '"]');
+			if (!$tab.length) return;
+			e.preventDefault();
+			$tab.trigger('click');
+			$tab[0].scrollIntoView({ block: 'center' });
+			$tab.trigger('focus');
+		});
 	}
 
 	/* タブバッジ (T7): 入力済 / 総数を計算してバッジ更新 */
@@ -475,7 +488,7 @@
 	}
 	function sanitizeTitle(s) {
 		return s.toLowerCase()
-			.replace(/[^\w\s\-]/g, '')
+			.replace(/[^\p{L}\p{M}\p{N}_\s\-]/gu, '') // 日本語の題名は、日本語のまま URL になる
 			.replace(/\s+/g, '-')
 			.replace(/^-+|-+$/g, '')
 			.substring(0, 60);
@@ -612,7 +625,7 @@
 		if (!isNew) return; // U7 修正: 新規時のみハイライト
 		var recommended = [
 			'ksppm_full_name', 'ksppm_job_title', 'ksppm_description',
-			'ksppm_main_image', '_thumbnail_id', 'ksppm_same_as'
+			'ksppm_main_image', 'ksppm_same_as'
 		];
 		recommended.forEach(function (name) {
 			var $el = $('[name="' + name + '"]').first();
@@ -660,7 +673,7 @@
 		var $link = $wrap.find('a');
 		var $status = $wrap.find('.ksppm-field__preview-status');
 		var i18n = (window.KSPPM && KSPPM.i18n) || {};
-		var statusLabels = { publish: i18n.statusPublish || '公開', draft: i18n.statusDraft || '下書き', private: i18n.statusPrivate || '非公開', pending: i18n.statusPending || '保留中' };
+		var statusLabels = { publish: i18n.statusPublish || '公開', draft: i18n.statusDraft || '下書き', private: i18n.statusPrivate || '非公開', pending: i18n.statusPending || 'レビュー待ち' };
 		function update() {
 			var id = parseInt($select.val(), 10);
 			var info = id && map[id] ? map[id] : null;

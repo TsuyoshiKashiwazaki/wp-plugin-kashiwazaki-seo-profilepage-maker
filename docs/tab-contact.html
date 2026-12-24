@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>連絡先・SNS - ProfilePage Maker マニュアル</title>
+    <link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+    <button class="hamburger-btn" aria-label="メニューを開く">&#9776;</button>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2 style="color:#fff;">ProfilePage Maker</h2>
+            <span class="version">v1.0.2</span>
+            <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
+        </div>
+        <ul>
+            <li><a href="index.html">概要</a></li>
+            <li><a href="setup.html">インストール・初期設定</a></li>
+            <li><a href="quickstart.html">最初のプロフィールを作る</a></li>
+            <li class="section-label">管理画面</li>
+            <li><a href="profile-list.html">プロフィール一覧</a></li>
+            <li><a href="profile.html">編集画面の見かた</a></li>
+            <li><a href="repeater.html">行を増やす欄と画像の使い方</a></li>
+            <li class="section-label">入力するタブ</li>
+            <li><a href="tab-basic.html">基本情報</a></li>
+            <li><a href="tab-identity.html">個人情報</a></li>
+            <li><a href="tab-contact.html">連絡先・SNS</a></li>
+            <li><a href="tab-career.html">経歴・所属</a></li>
+            <li><a href="tab-expertise.html">専門性・知識</a></li>
+            <li><a href="tab-works.html">著作・論文・特許</a></li>
+            <li><a href="custom-blocks.html">カスタムブロック</a></li>
+            <li><a href="tab-inquiry.html">お問い合わせ</a></li>
+            <li><a href="tab-media.html">画像・メディア</a></li>
+            <li class="section-label">公開と表示</li>
+            <li><a href="public-page.html">公開ページの見え方</a></li>
+            <li><a href="shortcode.html">ショートコードで埋め込む</a></li>
+            <li><a href="url-settings.html">URL の設定</a></li>
+            <li><a href="structured-data.html">構造化データ (JSON-LD)</a></li>
+            <li class="section-label">設定と管理</li>
+            <li><a href="settings.html">設定の画面（全項目）</a></li>
+            <li><a href="usage-screen.html">「使い方」の画面</a></li>
+            <li><a href="update-uninstall.html">更新・停止・削除</a></li>
+            <li class="section-label">困ったとき</li>
+            <li><a href="examples.html">目的別の使い方</a></li>
+            <li><a href="faq.html">よくある質問</a></li>
+            <li><a href="troubleshooting.html">トラブルシューティング</a></li>
+            <li><a href="glossary.html">用語集</a></li>
+        </ul>
+    </nav>
+
+    <main class="content">
+        <h1>連絡先・SNS</h1>
+        <p class="lead">メール・電話・ウェブサイト・SNS・動画のチャンネルを入れるタブです。本人が使っているサイトや SNS をまとめて示せます。</p>
+<figure class="infographic">
+<img src="images/infographics/contact-three.png" alt="連絡先・SNS・動画は、それぞれ別の場所に出ます" class="lightbox-trigger">
+<figcaption>図: 連絡先・SNS・動画は、それぞれ別の場所に出ます</figcaption>
+</figure>
+
+<section id="s1">
+<h2>このタブの全体</h2>
+<figure class="screenshot">
+<img src="images/screenshots/contact-01-all.png" alt="「連絡先・SNS」のタブ" class="lightbox-trigger">
+<figcaption>画面: 「連絡先・SNS」のタブ</figcaption>
+</figure>
+</section>
+
+<section id="s2">
+<h2>メールと電話</h2>
+<figure class="screenshot">
+<img src="images/screenshots/contact-02-mail-tel.png" alt="左が入力欄、右が公開するスイッチです" class="lightbox-trigger">
+<figcaption>画面: 左が入力欄、右が公開するスイッチです</figcaption>
+</figure>
+<table>
+<thead><tr><th style="white-space:nowrap">項目</th><th style="white-space:nowrap">内容</th><th>はじめの状態</th></tr></thead>
+<tbody>
+<tr><td>メールアドレス</td><td>連絡用のメールアドレス</td><td>—</td></tr>
+<tr><td>メールを公開する</td><td>オンにすると、「基本情報」の「メール」に出ます。押すとメールソフトが開きます</td><td>オフ</td></tr>
+<tr><td>電話番号</td><td>連絡用の電話番号。ハイフンを入れても構いません</td><td>—</td></tr>
+<tr><td>電話を公開する</td><td>オンにすると、「基本情報」の「電話」に出ます</td><td>オフ</td></tr>
+</tbody>
+</table>
+<div class="callout callout-tip">
+<div class="callout-title">迷惑メールが心配なとき</div>
+<p>メールアドレスを公開すると、宣伝のメールが届きやすくなります。問い合わせの受け口が欲しいだけなら、メールは公開せずに、<a href="tab-inquiry.html">お問い合わせ</a>のタブでフォームの URL を案内するのがおすすめです。</p>
+</div>
+</section>
+
+<section id="s3">
+<h2>ウェブサイト URL</h2>
+<p>本人のサイトやブログの URL を 1 つ入れます。「基本情報」の「ウェブサイト」に、リンクとして出ます。<code>https://</code> から入れてください。</p>
+<p>この URL は、SNS の URL といっしょに「本人のページ」として構造化データにも入ります。</p>
+</section>
+
+<section id="s4">
+<h2>SNS・外部プロフィール URL</h2>
+<figure class="screenshot">
+<img src="images/screenshots/contact-03-sns.png" alt="SNS を 4 つ登録したところ" class="lightbox-trigger">
+<figcaption>画面: SNS を 4 つ登録したところ</figcaption>
+</figure>
+<table>
+<thead><tr><th style="white-space:nowrap">項目</th><th>入れる内容</th><th style="white-space:nowrap">例</th></tr></thead>
+<tbody>
+<tr><td>URL</td><td>本人のページの URL</td><td><code>https://<wbr>x.<wbr>com/<wbr>example</code></td></tr>
+<tr><td>サービス名 (表示用)</td><td>サービスの名前</td><td>X</td></tr>
+</tbody>
+</table>
+<p>「+ SNS・外部プロフィール URL を追加」で、何件でも足せます。行の足し方や並べ替えは、<a href="repeater.html">行を増やす欄の使い方</a>を見てください。</p>
+<h3>公開ページでの見え方</h3>
+<figure class="screenshot">
+<img src="images/screenshots/public-04-sns.png" alt="はじめは、アイコンだけが並びます" class="lightbox-trigger">
+<figcaption>画面: はじめは、アイコンだけが並びます</figcaption>
+</figure>
+<p>アイコンは、URL を見て自動で決まります。X・Instagram・YouTube・Facebook・LinkedIn・GitHub・note など、よく使われるサービスに対応しています。知らないサイトは、地球のアイコンになります。</p>
+<p><a href="settings.html#display">設定</a>の「SNS / 外部プロフィール リンクに文字ラベルを表示する」をオンにすると、サービス名もいっしょに出ます。</p>
+<figure class="screenshot">
+<img src="images/screenshots/settings-11-sns-label.png" alt="文字ラベルをオンにしたとき。「サービス名 (表示用)」に入れた言葉が出ます" class="lightbox-trigger">
+<figcaption>画面: 文字ラベルをオンにしたとき。「サービス名 (表示用)」に入れた言葉が出ます</figcaption>
+</figure>
+<div class="callout callout-tip">
+<div class="callout-title">どの URL を入れるとよいか</div>
+<p>SNS のほかに、所属先の紹介ページ・出版社の著者ページ・研究者のデータベースなど、「この人だ」と分かるページを入れると、本人のものがまとまって伝わります。</p>
+</div>
+</section>
+
+<section id="s5">
+<h2>動画配信チャンネル</h2>
+<figure class="screenshot">
+<img src="images/screenshots/contact-04-video.png" alt="動画のチャンネルを登録したところ" class="lightbox-trigger">
+<figcaption>画面: 動画のチャンネルを登録したところ</figcaption>
+</figure>
+<table>
+<thead><tr><th style="white-space:nowrap">項目</th><th>入れる内容</th><th style="white-space:nowrap">例</th></tr></thead>
+<tbody>
+<tr><td>チャンネル名</td><td>チャンネルの名前</td><td>花子の減塩キッチン</td></tr>
+<tr><td>プラットフォーム (YouTube/TikTok 等)</td><td>サービスの名前</td><td>YouTube</td></tr>
+<tr><td>チャンネル URL</td><td>チャンネルのページの URL</td><td><code>https://<wbr>www.<wbr>youtube.<wbr>com/<wbr>@example</code></td></tr>
+</tbody>
+</table>
+<p>公開ページの「動画配信」に、名前の一覧として出ます。URL が空の行は出ません。</p>
+<figure class="screenshot">
+<img src="images/screenshots/public-14-videos.png" alt="公開ページの「動画配信」" class="lightbox-trigger">
+<figcaption>画面: 公開ページの「動画配信」</figcaption>
+</figure>
+</section>
+
+<section id="schema">
+<h2>構造化データでの名前</h2>
+<figure class="screenshot">
+<img src="images/screenshots/schema-map-contact.png" alt="タブのいちばん下にある対応表" class="lightbox-trigger">
+<figcaption>画面: タブのいちばん下にある対応表</figcaption>
+</figure>
+<table>
+<thead><tr><th style="white-space:nowrap">項目</th><th>構造化データでの名前</th></tr></thead>
+<tbody>
+<tr><td>メールアドレス（公開する場合）</td><td><code>email</code></td></tr>
+<tr><td>電話番号（公開する場合）</td><td><code>telephone</code></td></tr>
+<tr><td>ウェブサイト URL</td><td><code>sameAs</code></td></tr>
+<tr><td>SNS・外部プロフィール URL</td><td><code>sameAs</code></td></tr>
+</tbody>
+</table>
+<p>動画配信チャンネルは、構造化データには入りません。本人のチャンネルとして入れたいときは、SNS の欄にも同じ URL を入れてください。</p>
+</section>
+
+        <nav class="page-nav">
+            <a href="tab-identity.html" class="prev">個人情報</a>
+            <a href="tab-career.html" class="next">経歴・所属</a>
+        </nav>
+
+        <footer class="manual-footer">
+            <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛 (Tsuyoshi Kashiwazaki)</a></p>
+            <p>プラグイン: Kashiwazaki SEO ProfilePage Maker v1.0.2</p>
+        </footer>
+    </main>
+
+    <div class="lightbox"></div>
+    <script src="js/manual.js?v=1"></script>
+</body>
+</html>

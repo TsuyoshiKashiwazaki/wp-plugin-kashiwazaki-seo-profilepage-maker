@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>カスタムブロックとショートコード - ProfilePage Maker マニュアル</title>
+    <title>カスタムブロック - ProfilePage Maker マニュアル</title>
     <link rel="stylesheet" href="css/style.css?v=1">
 </head>
 <body>
@@ -11,91 +11,203 @@
     <nav class="sidebar">
         <div class="sidebar-header">
             <h2 style="color:#fff;">ProfilePage Maker</h2>
-            <span class="version">v1.0.1</span>
+            <span class="version">v1.0.2</span>
             <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
         </div>
         <ul>
             <li><a href="index.html">概要</a></li>
             <li><a href="setup.html">インストール・初期設定</a></li>
-            <li><a href="profile.html">プロフィールの作成・編集</a></li>
+            <li><a href="quickstart.html">最初のプロフィールを作る</a></li>
+            <li class="section-label">管理画面</li>
+            <li><a href="profile-list.html">プロフィール一覧</a></li>
+            <li><a href="profile.html">編集画面の見かた</a></li>
+            <li><a href="repeater.html">行を増やす欄と画像の使い方</a></li>
+            <li class="section-label">入力するタブ</li>
+            <li><a href="tab-basic.html">基本情報</a></li>
+            <li><a href="tab-identity.html">個人情報</a></li>
+            <li><a href="tab-contact.html">連絡先・SNS</a></li>
+            <li><a href="tab-career.html">経歴・所属</a></li>
+            <li><a href="tab-expertise.html">専門性・知識</a></li>
+            <li><a href="tab-works.html">著作・論文・特許</a></li>
+            <li><a href="custom-blocks.html">カスタムブロック</a></li>
+            <li><a href="tab-inquiry.html">お問い合わせ</a></li>
+            <li><a href="tab-media.html">画像・メディア</a></li>
+            <li class="section-label">公開と表示</li>
+            <li><a href="public-page.html">公開ページの見え方</a></li>
+            <li><a href="shortcode.html">ショートコードで埋め込む</a></li>
+            <li><a href="url-settings.html">URL の設定</a></li>
             <li><a href="structured-data.html">構造化データ (JSON-LD)</a></li>
-            <li><a href="url-settings.html">設定（全オプション）</a></li>
-            <li><a href="custom-blocks.html">カスタムブロックとショートコード</a></li>
+            <li class="section-label">設定と管理</li>
+            <li><a href="settings.html">設定の画面（全項目）</a></li>
+            <li><a href="usage-screen.html">「使い方」の画面</a></li>
+            <li><a href="update-uninstall.html">更新・停止・削除</a></li>
+            <li class="section-label">困ったとき</li>
+            <li><a href="examples.html">目的別の使い方</a></li>
+            <li><a href="faq.html">よくある質問</a></li>
             <li><a href="troubleshooting.html">トラブルシューティング</a></li>
+            <li><a href="glossary.html">用語集</a></li>
         </ul>
     </nav>
 
     <main class="content">
-        <h1>カスタムブロックとショートコード</h1>
-        <p class="lead">標準の項目に当てはまらないコンテンツは「カスタムブロック」で追加でき、作成したプロフィールはショートコードで任意のページに埋め込めます。</p>
+        <h1>カスタムブロック</h1>
+        <p class="lead">「公開中のツール」「出演メディア」「監修した商品」など、好きな見出しの一覧をページに足せます。ほかのタブに当てはまらない実績や紹介は、ここに入れます。</p>
+<figure class="infographic">
+<img src="images/infographics/blocks-structure.png" alt="ブロックの中に、項目が並びます" class="lightbox-trigger">
+<figcaption>図: ブロックの中に、項目が並びます</figcaption>
+</figure>
 
-        <section>
-            <h2>カスタムブロック</h2>
-            <p>「カスタムブロック」タブでは、「公開中の無料システムツール」「監修・共同開発システムツール」など、<strong>任意の名称のブロック</strong> を作成できます。各ブロックの中に、見出し・説明・URL・画像を持つ項目を繰り返し追加できます。</p>
-            <figure class="screenshot">
-                <img src="images/screenshots/05-custom-blocks.png" alt="カスタムブロックの入力フォーム" class="lightbox-trigger">
-                <figcaption>図: カスタムブロック (ブロック名と、見出し・説明・URL・画像を持つ項目)</figcaption>
-            </figure>
-            <ul>
-                <li>1 つのプロフィールに最大 20 ブロック、各ブロックに最大 50 項目まで追加できます。</li>
-                <li>ツール紹介・ポートフォリオ・提供サービスなど、自由な用途で使えます。</li>
-            </ul>
-            <div class="callout callout-tip">
-                <p>以前のバージョンで「公開中のツール」「監修・共同開発ツール」として登録した内容は、カスタムブロックへ自動的に引き継がれます。</p>
-            </div>
-        </section>
+<section id="s1">
+<h2>ブロックと項目</h2>
+<table>
+<thead><tr><th style="white-space:nowrap">言葉</th><th style="white-space:nowrap">意味</th><th style="white-space:nowrap">上限</th></tr></thead>
+<tbody>
+<tr><td>ブロック</td><td>1 つの見出しと、その下の一覧</td><td>20 個</td></tr>
+<tr><td>項目</td><td>一覧の 1 件。見出し・説明・URL・画像が入ります</td><td>1 つのブロックに 50 個</td></tr>
+</tbody>
+</table>
+<figure class="screenshot">
+<img src="images/screenshots/blocks-01-all.png" alt="ブロックを 2 つ作ったところ" class="lightbox-trigger">
+<figcaption>画面: ブロックを 2 つ作ったところ</figcaption>
+</figure>
+</section>
 
-        <section>
-            <h2>ショートコードでの埋め込み</h2>
-            <p>固定ページや投稿の本文にショートコードを貼り付けると、プロフィールをその場に表示できます。3 つのエイリアス (別名) があり、どれも同じ機能です。</p>
-            <figure class="screenshot">
-                <img src="images/screenshots/06-usage-shortcode.png" alt="使い方タブのショートコード一覧" class="lightbox-trigger">
-                <figcaption>図: 「使い方」タブのショートコード一覧 (クリックでコピー)</figcaption>
-            </figure>
-            <table>
-                <thead>
-                    <tr><th>ショートコード</th><th>動作</th></tr>
-                </thead>
-                <tbody>
-                    <tr><td><code>[kashiwazaki_profilepage]</code></td><td>メインプロフィール (設定で指定したもの、未指定なら最新) を全文表示</td></tr>
-                    <tr><td><code>[kashiwazaki_profilepage id="123"]</code></td><td>ID 指定のプロフィールを表示</td></tr>
-                    <tr><td><code>[kashiwazaki_profilepage section="basic"]</code></td><td>特定セクションのみ表示</td></tr>
-                    <tr><td><code>[kashiwazaki_profilepage layout="page7_like"]</code></td><td>page7 風レイアウトで表示</td></tr>
-                    <tr><td><code>[kashiwazaki_profile]</code></td><td>同上 (短縮名エイリアス)</td></tr>
-                    <tr><td><code>[ksppm_profile]</code></td><td>同上 (汎用名エイリアス)</td></tr>
-                </tbody>
-            </table>
-            <h3>属性の一覧</h3>
-            <table>
-                <thead><tr><th>属性</th><th>初期値</th><th>指定できる値 / 説明</th></tr></thead>
-                <tbody>
-                    <tr><td><code>id</code></td><td>0 (＝設定のメインプロフィール、なければ最新)</td><td>表示するプロフィールの投稿 ID</td></tr>
-                    <tr><td><code>section</code></td><td><code>all</code></td><td><code>all</code> / <code>basic</code> / <code>career</code> / <code>expertise</code> / <code>works</code> / <code>tools</code> / <code>media</code> / <code>contact</code></td></tr>
-                    <tr><td><code>layout</code></td><td><code>default</code></td><td><code>default</code> / <code>page7_like</code> (表示順プリセット)</td></tr>
-                </tbody>
-            </table>
-            <div class="callout callout-tip">
-                <p><code>id</code> を省略すると、設定の「メインプロフィール」で指定したプロフィールが表示されます。指定がない場合は最新の公開プロフィールが使われます。</p>
-            </div>
-        </section>
+<section id="s2">
+<h2>ブロックを作る</h2>
+<div class="step">
+<div class="step-number">1</div>
+<div class="step-content">
+<h3 style="margin-top:0">「+ ブロックを追加」を押す</h3>
+<p>はじめは、ボタンだけが出ています。</p>
+<figure class="screenshot">
+<img src="images/screenshots/blocks-04-empty.png" alt="まだブロックが無いとき" class="lightbox-trigger">
+<figcaption>画面: まだブロックが無いとき</figcaption>
+</figure>
+</div>
+</div>
+<div class="step">
+<div class="step-number">2</div>
+<div class="step-content">
+<h3 style="margin-top:0">ブロック名を入れる</h3>
+<p>いちばん上の欄に、公開ページの見出しになる言葉を入れます。</p>
+<figure class="screenshot">
+<img src="images/screenshots/blocks-05-added.png" alt="ブロックを足したところ。薄い字は例です" class="lightbox-trigger">
+<figcaption>画面: ブロックを足したところ。薄い字は例です</figcaption>
+</figure>
+</div>
+</div>
+<div class="step">
+<div class="step-number">3</div>
+<div class="step-content">
+<h3 style="margin-top:0">項目を入れる</h3>
+<p>見出し・説明・URL・画像を入れます。空けておいてもよい欄があります。</p>
+<figure class="screenshot">
+<img src="images/screenshots/blocks-03-item.png" alt="1 つの項目" class="lightbox-trigger">
+<figcaption>画面: 1 つの項目</figcaption>
+</figure>
+</div>
+</div>
+<div class="step">
+<div class="step-number">4</div>
+<div class="step-content">
+<h3 style="margin-top:0">項目を足す</h3>
+<p>同じブロックに続けて足すときは「+ 項目を追加」、別の見出しを作るときは「+ ブロックを追加」を押します。</p>
+</div>
+</div>
+<div class="step">
+<div class="step-number">5</div>
+<div class="step-content">
+<h3 style="margin-top:0">保存する</h3>
+<p>画面の下のボタンで保存します。</p>
+</div>
+</div>
+</section>
 
-        <section>
-            <h2>フロントでの表示</h2>
-            <p>プロフィールページや埋め込み先では、顔写真・氏名・肩書・自己紹介・来歴などが整ったレイアウトで表示されます。</p>
-            <figure class="screenshot">
-                <img src="images/screenshots/07-frontend-header.png" alt="フロントに表示されたプロフィールのヘッダー" class="lightbox-trigger">
-                <figcaption>図: フロントに表示されたプロフィール (顔写真・氏名・肩書・自己紹介・来歴)</figcaption>
-            </figure>
-        </section>
+<section id="s3">
+<h2>項目の 4 つの欄</h2>
+<table>
+<thead><tr><th style="white-space:nowrap">欄</th><th>入れる内容</th><th>公開ページでの見え方</th></tr></thead>
+<tbody>
+<tr><td>見出し</td><td>名前や題名（200 文字まで）</td><td>太字で出ます。URL を入れると、リンクになります</td></tr>
+<tr><td>説明</td><td>内容の説明（5,000 文字まで）</td><td>見出しの下に出ます。改行はそのまま出ます</td></tr>
+<tr><td>URL</td><td>紹介したいページ</td><td>見出しのリンク先になります。見出しが空のときは、サイトの住所が見出しの代わりに出ます</td></tr>
+<tr><td>画像</td><td>写真やロゴ</td><td>左に小さく出ます</td></tr>
+</tbody>
+</table>
+<figure class="screenshot">
+<img src="images/screenshots/public-12-blocks.png" alt="公開ページのカスタムブロック" class="lightbox-trigger">
+<figcaption>画面: 公開ページのカスタムブロック</figcaption>
+</figure>
+</section>
+
+<section id="s4">
+<h2>消す・直す</h2>
+<figure class="screenshot">
+<img src="images/screenshots/blocks-02-one.png" alt="1 つのブロックの全体" class="lightbox-trigger">
+<figcaption>画面: 1 つのブロックの全体</figcaption>
+</figure>
+<table>
+<thead><tr><th style="white-space:nowrap">操作</th><th style="white-space:nowrap">結果</th></tr></thead>
+<tbody>
+<tr><td>項目の右上の「×」</td><td>その項目を消します</td></tr>
+<tr><td>「ブロックを削除」</td><td>ブロックと、その中の項目を全部消します</td></tr>
+<tr><td>何も入れずに保存</td><td>空の項目と、項目が 1 つも無いブロックは、保存すると消えます</td></tr>
+</tbody>
+</table>
+<p>消したものは、保存するまでは確定しません。間違えたときは、保存せずに画面を読み込み直してください。</p>
+<div class="callout callout-note">
+<div class="callout-title">並べ替えについて</div>
+<p>カスタムブロックには、並べ替えの機能がありません。公開ページには、この画面と同じ順で出ます。順番を変えたいときは、内容を入れ替えてください。</p>
+</div>
+</section>
+
+<section id="s5">
+<h2>この画面に出るメッセージ</h2>
+<table>
+<thead><tr><th>メッセージ</th><th>意味と、すること</th></tr></thead>
+<tbody>
+<tr><td>ブロック数の上限に達しました。</td><td>ブロックが 20 個になっています。使わないブロックを消すか、1 つにまとめます</td></tr>
+<tr><td>項目数の上限に達しました。</td><td>1 つのブロックの項目が 50 個になっています。別のブロックに分けます</td></tr>
+<tr><td>カスタムブロックの編集には JavaScript が必要です。</td><td>ブラウザの JavaScript が止まっています。ブラウザの設定で使えるようにしてから、開き直します</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="s6">
+<h2>どこに出るか</h2>
+<table>
+<thead><tr><th>並び順の設定</th><th>カスタムブロックの場所</th></tr></thead>
+<tbody>
+<tr><td>標準</td><td>「講演・セミナー」の次</td></tr>
+<tr><td>動画・趣味を先に</td><td>「趣味・特技」の次</td></tr>
+</tbody>
+</table>
+<p>並び順は<a href="settings.html#display">設定</a>で選びます。</p>
+</section>
+
+<section id="s7">
+<h2>使い方の例</h2>
+<table>
+<thead><tr><th>ブロック名</th><th>項目に入れるもの</th></tr></thead>
+<tbody>
+<tr><td>公開中のツール</td><td>ツールの名前・説明・ページの URL・画面の写真</td></tr>
+<tr><td>出演メディア</td><td>番組の名前・放送日・番組のページ</td></tr>
+<tr><td>監修した商品</td><td>商品の名前・関わり方・商品のページ・商品の写真</td></tr>
+<tr><td>担当した案件</td><td>案件の名前・期間・役割</td></tr>
+<tr><td>よく読まれている記事</td><td>記事の題名・まとめ・記事の URL</td></tr>
+</tbody>
+</table>
+<p>カスタムブロックは、構造化データには入りません。書籍・論文・取材・講演は、<a href="tab-works.html">著作・論文・特許</a>のタブに入れると、構造化データにも入ります。</p>
+</section>
 
         <nav class="page-nav">
-            <a href="url-settings.html" class="prev">&laquo; 設定（全オプション）</a>
-            <a href="troubleshooting.html" class="next">トラブルシューティング &raquo;</a>
+            <a href="tab-works.html" class="prev">著作・論文・特許</a>
+            <a href="tab-inquiry.html" class="next">お問い合わせ</a>
         </nav>
 
         <footer class="manual-footer">
             <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛 (Tsuyoshi Kashiwazaki)</a></p>
-            <p>プラグイン: Kashiwazaki SEO ProfilePage Maker v1.0.1</p>
+            <p>プラグイン: Kashiwazaki SEO ProfilePage Maker v1.0.2</p>
         </footer>
     </main>
 

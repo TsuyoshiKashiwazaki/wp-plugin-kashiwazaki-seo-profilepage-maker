@@ -11,90 +11,211 @@
     <nav class="sidebar">
         <div class="sidebar-header">
             <h2 style="color:#fff;">ProfilePage Maker</h2>
-            <span class="version">v1.0.1</span>
+            <span class="version">v1.0.2</span>
             <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
         </div>
         <ul>
             <li><a href="index.html">概要</a></li>
             <li><a href="setup.html">インストール・初期設定</a></li>
-            <li><a href="profile.html">プロフィールの作成・編集</a></li>
+            <li><a href="quickstart.html">最初のプロフィールを作る</a></li>
+            <li class="section-label">管理画面</li>
+            <li><a href="profile-list.html">プロフィール一覧</a></li>
+            <li><a href="profile.html">編集画面の見かた</a></li>
+            <li><a href="repeater.html">行を増やす欄と画像の使い方</a></li>
+            <li class="section-label">入力するタブ</li>
+            <li><a href="tab-basic.html">基本情報</a></li>
+            <li><a href="tab-identity.html">個人情報</a></li>
+            <li><a href="tab-contact.html">連絡先・SNS</a></li>
+            <li><a href="tab-career.html">経歴・所属</a></li>
+            <li><a href="tab-expertise.html">専門性・知識</a></li>
+            <li><a href="tab-works.html">著作・論文・特許</a></li>
+            <li><a href="custom-blocks.html">カスタムブロック</a></li>
+            <li><a href="tab-inquiry.html">お問い合わせ</a></li>
+            <li><a href="tab-media.html">画像・メディア</a></li>
+            <li class="section-label">公開と表示</li>
+            <li><a href="public-page.html">公開ページの見え方</a></li>
+            <li><a href="shortcode.html">ショートコードで埋め込む</a></li>
+            <li><a href="url-settings.html">URL の設定</a></li>
             <li><a href="structured-data.html">構造化データ (JSON-LD)</a></li>
-            <li><a href="url-settings.html">設定（全オプション）</a></li>
-            <li><a href="custom-blocks.html">カスタムブロックとショートコード</a></li>
+            <li class="section-label">設定と管理</li>
+            <li><a href="settings.html">設定の画面（全項目）</a></li>
+            <li><a href="usage-screen.html">「使い方」の画面</a></li>
+            <li><a href="update-uninstall.html">更新・停止・削除</a></li>
+            <li class="section-label">困ったとき</li>
+            <li><a href="examples.html">目的別の使い方</a></li>
+            <li><a href="faq.html">よくある質問</a></li>
             <li><a href="troubleshooting.html">トラブルシューティング</a></li>
+            <li><a href="glossary.html">用語集</a></li>
         </ul>
     </nav>
 
     <main class="content">
         <h1>構造化データ (JSON-LD)</h1>
-        <p class="lead">入力したプロフィール情報は、schema.org 準拠の JSON-LD としてプロフィールページに自動出力されます。Google リッチリザルトや AI 検索 (AI Overviews / Perplexity 等) が人物情報を正確に理解できるようになります。</p>
+        <p class="lead">構造化データは、「この人の名前は何で、どこに勤めていて、何の専門家か」を、検索エンジンや AI が読み取れる決まった形で書いたものです。このプラグインは、入力した内容から自動で作ります。</p>
+<figure class="infographic">
+<img src="images/infographics/schema-tree.png" alt="ページの情報の中に、人の情報が入ります" class="lightbox-trigger">
+<figcaption>図: ページの情報の中に、人の情報が入ります</figcaption>
+</figure>
 
-        <section>
-            <h2>出力される schema.org の型</h2>
-            <p>ページ自体を表す <strong>ProfilePage</strong> と、人物を表す <strong>Person</strong> を中核に、入力した実績が以下の型としてマークアップされます。</p>
-            <table>
-                <thead>
-                    <tr><th>入力した内容</th><th>schema.org の型 / プロパティ</th></tr>
-                </thead>
-                <tbody>
-                    <tr><td>ページ全体</td><td>ProfilePage</td></tr>
-                    <tr><td>人物 (氏名・肩書・自己紹介など)</td><td>Person</td></tr>
-                    <tr><td>SNS・外部プロフィール</td><td>Person.sameAs</td></tr>
-                    <tr><td>現職・所属</td><td>Person.worksFor (Organization)</td></tr>
-                    <tr><td>学歴</td><td>Person.alumniOf (EducationalOrganization)</td></tr>
-                    <tr><td>資格・認定</td><td>Person.hasCredential (EducationalOccupationalCredential)</td></tr>
-                    <tr><td>受賞・表彰</td><td>Person.award</td></tr>
-                    <tr><td>専門分野・言語・スキル</td><td>Person.knowsAbout / knowsLanguage / skills</td></tr>
-                    <tr><td>書籍</td><td>Person.owns (Book)</td></tr>
-                    <tr><td>学術論文</td><td>Person.owns (ScholarlyArticle)</td></tr>
-                    <tr><td>特許</td><td>Person.owns (CreativeWork)</td></tr>
-                    <tr><td>取材・執筆・監修</td><td>Person.subjectOf (Article)</td></tr>
-                    <tr><td>講演・セミナー</td><td>Person.performerIn (Event)</td></tr>
-                    <tr><td>パンくず</td><td>BreadcrumbList</td></tr>
-                </tbody>
-            </table>
-        </section>
+<section id="s1">
+<h2>何のためのものか</h2>
+<p>人が読む文章だけでは、機械には「山田 花子」が著者なのか、記事に出てくる人なのか、はっきり分からないことがあります。構造化データは、それを決まった名前で伝えます。</p>
+<div class="callout callout-note">
+<div class="callout-title">効果について</div>
+<p>構造化データは、内容を正しく伝えるためのものです。入れても、検索順位が上がることや、特別な表示が出ることは約束されません。</p>
+</div>
+</section>
 
-        <section>
-            <h2>構造化データの設定</h2>
-            <p>「設定」タブの <strong>構造化データ (JSON-LD)</strong> セクションで、出力の有無や挙動を調整できます。</p>
-            <figure class="screenshot">
-                <img src="images/screenshots/04-settings-jsonld.png" alt="設定画面の構造化データ (JSON-LD) セクション" class="lightbox-trigger">
-                <figcaption>図: JSON-LD の出力設定 (出力 ON/OFF・出力位置・speakable・パンくず)</figcaption>
-            </figure>
-            <ul>
-                <li><strong>JSON-LD を出力する</strong> — ProfilePage + Person の構造化データをフロントに自動出力します。</li>
-                <li><strong>出力位置</strong> — 通常は <code>wp_head</code> (推奨)。テーマやキャッシュ系プラグインと head 出力が衝突する場合のみ <code>footer</code> を選びます。</li>
-                <li><strong>speakable プロパティを出力する</strong> — AI 音声読み上げ (LLMO) 向けに、見出しや概要を speakable として指定します。</li>
-                <li><strong>BreadcrumbList を自動出力する</strong> — 「ホーム → 個人名」を基本としたパンくず構造化データを出力します。プレフィックスのアーカイブページが実在する場合は、中間に「プロフィール」相当の階層も含めます。</li>
-            </ul>
-        </section>
+<section id="s2">
+<h2>入るデータの一覧</h2>
+<h3>ページと人</h3>
+<table>
+<thead><tr><th>入力した内容</th><th>データの名前</th></tr></thead>
+<tbody>
+<tr><td>ページ全体</td><td><code>ProfilePage</code>（URL・題名・作った日・更新した日）</td></tr>
+<tr><td>本人</td><td><code>Person</code></td></tr>
+<tr><td>氏名・姓・名</td><td><code>name</code>・<code>familyName</code>・<code>givenName</code></td></tr>
+<tr><td>ローマ字・ニックネーム</td><td><code>alternateName</code></td></tr>
+<tr><td>敬称 (前)・敬称 (後)</td><td><code>honorificPrefix</code>・<code>honorificSuffix</code></td></tr>
+<tr><td>現職 (肩書)</td><td><code>jobTitle</code></td></tr>
+<tr><td>自己紹介 (短文)</td><td><code>description</code></td></tr>
+<tr><td>代名詞</td><td><code>pronouns</code></td></tr>
+<tr><td>顔写真</td><td><code>image</code></td></tr>
+<tr><td>SNS・外部プロフィール・ウェブサイト</td><td><code>sameAs</code></td></tr>
+</tbody>
+</table>
+<h3>公開にしたときだけ入るもの</h3>
+<table>
+<thead><tr><th>入力した内容</th><th>データの名前</th></tr></thead>
+<tbody>
+<tr><td>生年月日・出生地</td><td><code>birthDate</code>・<code>birthPlace</code></td></tr>
+<tr><td>国籍</td><td><code>nationality</code></td></tr>
+<tr><td>性別</td><td><code>gender</code></td></tr>
+<tr><td>身長・体重</td><td><code>height</code>・<code>weight</code></td></tr>
+<tr><td>メール・電話</td><td><code>email</code>・<code>telephone</code></td></tr>
+</tbody>
+</table>
+<h3>経歴・専門性・実績</h3>
+<table>
+<thead><tr><th>入力した内容</th><th>データの名前</th></tr></thead>
+<tbody>
+<tr><td>現職・所属組織（在任終了の日が過ぎたものは入りません）</td><td><code>worksFor</code></td></tr>
+<tr><td>学歴</td><td><code>alumniOf</code></td></tr>
+<tr><td>資格・認定</td><td><code>hasCredential</code></td></tr>
+<tr><td>受賞・表彰</td><td><code>award</code></td></tr>
+<tr><td>専門分野・対応言語・スキル</td><td><code>knowsAbout</code>・<code>knowsLanguage</code>・<code>skills</code></td></tr>
+<tr><td>書籍</td><td><code>owns</code>（<code>Book</code>）</td></tr>
+<tr><td>学術論文</td><td><code>owns</code>（<code>ScholarlyArticle</code>）</td></tr>
+<tr><td>特許</td><td><code>owns</code>（<code>CreativeWork</code>）</td></tr>
+<tr><td>取材・執筆・監修</td><td><code>subjectOf</code>（<code>Article</code>）</td></tr>
+<tr><td>講演・セミナー</td><td><code>performerIn</code>（<code>Event</code>）</td></tr>
+</tbody>
+</table>
+<h3>入らないもの</h3>
+<p>ふりがな・来歴・以前の経歴・趣味・特技・動画配信チャンネル・商標登録・カスタムブロック・お問い合わせ・カバー画像は、ページには出ますが、構造化データには入りません。</p>
+</section>
 
-        <section>
-            <h2>フロントでの表示例</h2>
-            <p>入力した経歴・実績は、構造化データと同時に読みやすいテーブルやリストとしてフロントにも表示されます。</p>
-            <figure class="screenshot">
-                <img src="images/screenshots/08-frontend-works.png" alt="フロントに表示された現職・所属と以前の経歴のセクション" class="lightbox-trigger">
-                <figcaption>図: フロントに表示された経歴セクション — 現職・所属と以前の経歴 (組織名・役職・在任期間)</figcaption>
-            </figure>
-        </section>
+<section id="s3">
+<h2>設定で選べること</h2>
+<figure class="screenshot">
+<img src="images/screenshots/settings-03-jsonld.png" alt="設定の「構造化データ (JSON-LD)」" class="lightbox-trigger">
+<figcaption>画面: 設定の「構造化データ (JSON-LD)」</figcaption>
+</figure>
+<table>
+<thead><tr><th style="white-space:nowrap">設定</th><th>オンにすると</th><th>はじめの状態</th></tr></thead>
+<tbody>
+<tr><td>JSON-LD を出力する</td><td>構造化データを公開ページに入れます。オフにすると、下の 3 つも出ません</td><td>オン</td></tr>
+<tr><td>出力位置</td><td>「ページの先頭 (推奨)」か「ページの末尾」を選びます</td><td>ページの先頭</td></tr>
+<tr><td>音声読み上げ向けの指定 (speakable) を出力する</td><td>氏名・肩書・自己紹介が、読み上げに向く部分だと伝えます</td><td>オン</td></tr>
+<tr><td>パンくず (BreadcrumbList) を出力する</td><td>「HOME → 個人名」の道順を伝えます。プレフィックスと同じ URL のページがあるときは、間に入ります</td><td>オフ</td></tr>
+</tbody>
+</table>
+<div class="callout callout-warning">
+<div class="callout-title">パンくずは 1 つだけに</div>
+<p>ほかの SEO プラグインやテーマがパンくずのデータを出しているサイトでオンにすると、同じページに 2 つ出てしまいます。オフのままにしてください。</p>
+</div>
+</section>
 
-        <section>
-            <h2>出力の確認方法</h2>
-            <p>プロフィールを公開したあと、その URL を <a href="https://search.google.com/test/rich-results" target="_blank" rel="noopener">Google リッチリザルトテスト</a> に入力すると、出力された構造化データを検証できます。</p>
-            <div class="callout callout-tip">
-                <p>リッチリザルトテストは構造 (文法) を検証するもので、内容の正しさ (タイトルと要旨が一致しているか等) は検証しません。入力内容そのものは公開前にご自身で確認してください。</p>
-            </div>
-        </section>
+<section id="s4">
+<h2>出る場所</h2>
+<p>構造化データは、プロフィールの公開ページだけに入ります。<a href="shortcode.html">ショートコード</a>で貼った先のページには入りません。パスワードを付けたページでは、パスワードを入れるまで出ません。</p>
+</section>
+
+<section id="s5">
+<h2>確かめ方</h2>
+<h3>1. 管理画面で中身を見る</h3>
+<div class="step">
+<div class="step-number">1</div>
+<div class="step-content">
+<h3 style="margin-top:0">編集画面を開く</h3>
+<p>保存したプロフィールの編集画面で、右側の「JSON-LD プレビュー」を見ます。</p>
+<figure class="screenshot">
+<img src="images/screenshots/edit-07-jsonld.png" alt="右側の「JSON-LD プレビュー」" class="lightbox-trigger">
+<figcaption>画面: 右側の「JSON-LD プレビュー」</figcaption>
+</figure>
+</div>
+</div>
+<div class="step">
+<div class="step-number">2</div>
+<div class="step-content">
+<h3 style="margin-top:0">「ProfilePage + Person を表示」を押す</h3>
+<p>できあがったデータが出ます。最後に保存した内容です。</p>
+<figure class="screenshot">
+<img src="images/screenshots/edit-08-jsonld-open.png" alt="開いたところ" class="lightbox-trigger">
+<figcaption>画面: 開いたところ</figcaption>
+</figure>
+</div>
+</div>
+<h3>2. 検査ページで調べる</h3>
+<div class="step">
+<div class="step-number">1</div>
+<div class="step-content">
+<h3 style="margin-top:0">「Rich Results Test」を押す</h3>
+<p>Google の「リッチリザルト テスト」が、このプロフィールの URL を入れた状態で開きます。</p>
+</div>
+</div>
+<div class="step">
+<div class="step-number">2</div>
+<div class="step-content">
+<h3 style="margin-top:0">結果を見る</h3>
+<p>「プロフィール ページ」が見つかり、エラーが無ければ問題ありません。</p>
+</div>
+</div>
+<div class="step">
+<div class="step-number">3</div>
+<div class="step-content">
+<h3 style="margin-top:0">「Schema.org Validator」でも調べる</h3>
+<p>Google が使わない項目も含めて、書き方の間違いが無いかを調べられます。</p>
+</div>
+</div>
+<table>
+<thead><tr><th>検査ページ</th><th>分かること</th></tr></thead>
+<tbody>
+<tr><td>Rich Results Test</td><td>Google が読み取れる形になっているか</td></tr>
+<tr><td>Schema.org Validator</td><td>schema.org の決まりに合っているか</td></tr>
+</tbody>
+</table>
+<p>どちらも、公開したページだけを調べられます。手元だけのサイトや、下書きは調べられません。</p>
+<div class="callout callout-note">
+<div class="callout-title">「推奨」の警告が出たとき</div>
+<p>「この項目があるとよい」という知らせで、間違いではありません。当てはまる内容があれば入力し、無ければそのままで構いません。</p>
+</div>
+<p>検査ページが調べるのは書き方だけです。生年月日や番号の間違いは見つけられないので、内容は自分の目で確かめてください。</p>
+</section>
+
+<section id="s6">
+<h2>ほかのプラグインとの組み合わせ</h2>
+<p>SEO のプラグインも、ページや著者の構造化データを出すことがあります。1 つのページに種類の違うデータがあるのは、問題ありません。同じ種類（<code>ProfilePage</code> やパンくず）が 2 つ出ているときは、どちらか片方を止めてください。</p>
+</section>
 
         <nav class="page-nav">
-            <a href="profile.html" class="prev">&laquo; プロフィールの作成・編集</a>
-            <a href="url-settings.html" class="next">設定（全オプション） &raquo;</a>
+            <a href="url-settings.html" class="prev">URL の設定</a>
+            <a href="settings.html" class="next">設定の画面（全項目）</a>
         </nav>
 
         <footer class="manual-footer">
             <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛 (Tsuyoshi Kashiwazaki)</a></p>
-            <p>プラグイン: Kashiwazaki SEO ProfilePage Maker v1.0.1</p>
+            <p>プラグイン: Kashiwazaki SEO ProfilePage Maker v1.0.2</p>
         </footer>
     </main>
 

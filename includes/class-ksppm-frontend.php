@@ -17,6 +17,85 @@ class KSPPM_Frontend {
 		// inject_content の return がそのまま最終 the_content となり、wpautop の干渉を完全に避ける。
 		add_filter( 'the_content', array( __CLASS__, 'inject_content' ), 11 );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue' ) );
+		// テーマが本文より前に出した写真と題名を覚えておき、同じものを 2 回出さないようにする
+		add_filter( 'post_thumbnail_html', array( __CLASS__, 'note_theme_thumbnail' ), PHP_INT_MAX, 2 );
+		add_filter( 'render_block_core/post-title', array( __CLASS__, 'note_theme_title' ), PHP_INT_MAX, 3 );
+		add_filter( 'template_include', array( __CLASS__, 'watch_theme_output' ), PHP_INT_MAX );
+	}
+
+	/** @var array<int,bool> テーマがアイキャッチ画像を出した投稿 (ID => true) */
+	protected static $theme_thumbnails = array();
+
+	/** @var array<string,bool> ブロックテーマが出したページの題名 (比較用の文字列 => true) */
+	protected static $theme_titles = array();
+
+	/** @var int テーマの出力をためているバッファの深さ (0 = ためていない) */
+	protected static $buffer_level = 0;
+
+	/**
+	 * テーマがアイキャッチ画像を出したことを覚える。
+	 */
+	public static function note_theme_thumbnail( $html, $post_id ) {
+		if ( trim( (string) $html ) !== '' ) {
+			self::$theme_thumbnails[ (int) $post_id ] = true;
+		}
+		return $html;
+	}
+
+	/**
+	 * ブロックテーマが、表示中のページの題名を出したことを覚える。
+	 */
+	public static function note_theme_title( $block_content, $block, $instance = null ) {
+		$post_id = ( $instance instanceof WP_Block && isset( $instance->context['postId'] ) ) ? (int) $instance->context['postId'] : (int) get_the_ID();
+		if ( $post_id && $post_id === (int) get_queried_object_id() ) {
+			self::$theme_titles[ self::comparable_text( $block_content ) ] = true;
+		}
+		return $block_content;
+	}
+
+	/**
+	 * クラシックテーマでは、題名の見出しがテンプレートから直接出力される。
+	 * 本文を組み立てる時点でそれまでの出力を読めるよう、プロフィールを出すページだけ出力をためておく。
+	 */
+	public static function watch_theme_output( $template ) {
+		if ( self::hides_duplicate_name() && is_singular() && ( is_singular( KSPPM_CPT ) || self::is_shortcoded() ) ) {
+			ob_start();
+			self::$buffer_level = ob_get_level();
+		}
+		return $template;
+	}
+
+	/**
+	 * 設定「テーマの題名と同じ名前を重ねて出さない」。設定の値がまだ無いサイトではオフ。
+	 */
+	protected static function hides_duplicate_name() {
+		return ! empty( get_option( KSPPM_OPTION_KEY, array() )['hide_duplicate_name'] );
+	}
+
+	/**
+	 * 本文より前に、テーマが $name と同じ題名を見出しとして出しているか。
+	 */
+	protected static function theme_shows_name( $name ) {
+		$name = self::comparable_text( wptexturize( esc_html( $name ) ) );
+		if ( $name === '' ) return false;
+		if ( isset( self::$theme_titles[ $name ] ) ) return true;
+		if ( ! self::$buffer_level || ob_get_level() < self::$buffer_level ) return false;
+
+		if ( ! preg_match_all( '#<h([12])\b([^>]*)>(.*?)</h\1>#is', (string) ob_get_contents(), $headings, PREG_SET_ORDER ) ) return false;
+		foreach ( $headings as $h ) {
+			// サイト名の見出しは、ページの題名ではないので数えない
+			if ( preg_match( '#site-title|rel=["\']home["\']#i', $h[2] . $h[3] ) ) continue;
+			if ( self::comparable_text( $h[3] ) === $name ) return true;
+		}
+		return false;
+	}
+
+	/**
+	 * 見た目の文字だけで比べられるよう、タグ・実体参照・空白の違いを取り除く。
+	 */
+	protected static function comparable_text( $html ) {
+		$text = html_entity_decode( wp_strip_all_tags( (string) $html ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		return (string) preg_replace( '/[\s\x{00A0}\x{3000}]+/u', '', $text );
 	}
 
 	public static function single_template( $template ) {
@@ -51,7 +130,8 @@ class KSPPM_Frontend {
 				'ksppm-front',
 				KSPPM_PLUGIN_URL . 'assets/css/front.css',
 				array( 'dashicons' ),
-				KSPPM_VERSION
+				// 番号が同じままファイルだけ入れ替えても、前の CSS が残らないようにする
+				KSPPM_VERSION . '.' . (int) @filemtime( KSPPM_PLUGIN_DIR . 'assets/css/front.css' )
 			);
 		}
 	}
@@ -259,6 +339,60 @@ class KSPPM_Frontend {
 	}
 
 	/**
+	 * 発行日などに更新日を添えた表示文字列 (「2020-01-01（更新: 2021-02-03）」)。戻り値は未エスケープ。
+	 */
+	public static function format_date_with_update( $date, $modified ) {
+		$date     = trim( (string) $date );
+		$modified = trim( (string) $modified );
+		if ( '' === $modified || $modified === $date ) return $date;
+		/* translators: %s: date the item was updated */
+		$update = sprintf( __( '更新: %s', 'kashiwazaki-seo-profilepage-maker' ), $modified );
+		return '' === $date ? $update : $date . '（' . $update . '）';
+	}
+
+	/**
+	 * 開催日の表示文字列。終了日があるときだけ「開始日 ～ 終了日」にする。戻り値は未エスケープ。
+	 */
+	public static function format_event_date( $start, $end ) {
+		$start = trim( (string) $start );
+		$end   = trim( (string) $end );
+		return ( '' === $end || $end === $start ) ? $start : self::format_period( $start, $end );
+	}
+
+	/**
+	 * 日付と番号、「～ 現在」の「現在」を、途中で折り返さない形にする。表の文字をどこでも折り返すテーマだと「2026-0」「1-30」と 2 行に分かれるため。
+	 * 前の CSS を覚えているブラウザでも効くように、style 属性で指定する。戻り値はエスケープ済み HTML。
+	 */
+	public static function nowrap_html( $text ) {
+		return preg_replace( '/\d{4}-\d{2}-\d{2}|(?<![#x\d])\d{5,10}(?!\d)|(?<=～ )[^\s\d<&]+$/u', '<span style="white-space:nowrap">$0</span>', esc_html( $text ) );
+	}
+
+	/**
+	 * 会場の表示文字列 (「会場名（住所）」)。戻り値は未エスケープ。
+	 */
+	public static function format_place( $name, $address ) {
+		$name    = trim( (string) $name );
+		$address = trim( (string) $address );
+		if ( '' === $address ) return $name;
+		return '' === $name ? $address : $name . '（' . $address . '）';
+	}
+
+	/**
+	 * 名前の下に添える説明文。$summary を渡すと、クリックで開く折りたたみにする (長い文を入れる欄用)。
+	 *
+	 * @return string エスケープ済み HTML (説明が空なら空文字)
+	 */
+	public static function note_html( $text, $summary = '' ) {
+		$text = trim( (string) $text );
+		if ( '' === $text ) return '';
+		$body = nl2br( esc_html( $text ) );
+		if ( '' === $summary ) {
+			return '<div class="ksppm-note">' . $body . '</div>';
+		}
+		return '<details class="ksppm-note"><summary>' . esc_html( $summary ) . '</summary><div>' . $body . '</div></details>';
+	}
+
+	/**
 	 * Render the profile (used by both single template and shortcode)
 	 *
 	 * 認可: post_type が KSPPM_CPT 以外 / draft/private を read 権限なしで表示しないよう保護
@@ -279,17 +413,27 @@ class KSPPM_Frontend {
 
 		$args = wp_parse_args( $args, array(
 			'section'   => 'all', // all|basic|career|expertise|works|tools|media|contact
-			'layout'    => 'default',
-			'show_toc'  => true,
+			'layout'    => '', // default | page7_like (空 = 設定の並び順に従う)
 			// F16: shortcode embed 時は h1→h2 シフトで a11y h1 重複を回避
 			'heading_offset' => is_singular( KSPPM_CPT ) ? 0 : 1,
 		) );
 		$data = KSPPM_Meta::get_all( $post_id );
 
-		// (v0.0.21-beta): display_order_preset でテンプレ切替
-		// page7_like: 自己紹介→動画→現職→経歴→趣味→ツール→商標→論文→書籍→取材→講演 (page 7 順)
-		// default: 既存テンプレ (経歴→学歴→専門性→書籍→論文→特許→商標→取材→講演→ツール→動画→趣味)
-		$preset = get_option( KSPPM_OPTION_KEY, array() )['display_order_preset'] ?? 'default';
+		// 写真: メインプロフィール画像が空ならアイキャッチ画像を使う。
+		// ただし、テーマが同じアイキャッチ画像をすでにこのページに出していれば、2 枚目は出さない。
+		$portrait_id = KSPPM_Meta::get_portrait_id( $post_id, $data );
+		if ( empty( $data['main_image'] ) && isset( self::$theme_thumbnails[ $post_id ] ) ) {
+			$portrait_id = 0;
+		}
+		$display_name = KSPPM_Meta::get_display_name( $post_id, $data );
+		$hide_name    = self::hides_duplicate_name() && self::theme_shows_name( $display_name );
+
+		// 並び順: layout の指定があればそれを、無ければ設定の値を使う
+		// page7_like: 自己紹介→動画→現職→経歴→趣味→ツール→商標→論文→書籍→取材→講演
+		// default: 経歴→学歴→専門性→書籍→論文→特許→商標→取材→講演→ツール→動画→趣味
+		$preset = in_array( $args['layout'], array( 'default', 'page7_like' ), true )
+			? $args['layout']
+			: ( get_option( KSPPM_OPTION_KEY, array() )['display_order_preset'] ?? 'default' );
 		$template = ( $preset === 'page7_like' && file_exists( KSPPM_PLUGIN_DIR . 'templates/profile-content-page7-like.php' ) )
 			? 'templates/profile-content-page7-like.php'
 			: 'templates/profile-content.php';

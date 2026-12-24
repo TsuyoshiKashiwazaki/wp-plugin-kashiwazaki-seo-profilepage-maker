@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ショートコードで埋め込む - ProfilePage Maker マニュアル</title>
+    <link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+    <button class="hamburger-btn" aria-label="メニューを開く">&#9776;</button>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2 style="color:#fff;">ProfilePage Maker</h2>
+            <span class="version">v1.0.2</span>
+            <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
+        </div>
+        <ul>
+            <li><a href="index.html">概要</a></li>
+            <li><a href="setup.html">インストール・初期設定</a></li>
+            <li><a href="quickstart.html">最初のプロフィールを作る</a></li>
+            <li class="section-label">管理画面</li>
+            <li><a href="profile-list.html">プロフィール一覧</a></li>
+            <li><a href="profile.html">編集画面の見かた</a></li>
+            <li><a href="repeater.html">行を増やす欄と画像の使い方</a></li>
+            <li class="section-label">入力するタブ</li>
+            <li><a href="tab-basic.html">基本情報</a></li>
+            <li><a href="tab-identity.html">個人情報</a></li>
+            <li><a href="tab-contact.html">連絡先・SNS</a></li>
+            <li><a href="tab-career.html">経歴・所属</a></li>
+            <li><a href="tab-expertise.html">専門性・知識</a></li>
+            <li><a href="tab-works.html">著作・論文・特許</a></li>
+            <li><a href="custom-blocks.html">カスタムブロック</a></li>
+            <li><a href="tab-inquiry.html">お問い合わせ</a></li>
+            <li><a href="tab-media.html">画像・メディア</a></li>
+            <li class="section-label">公開と表示</li>
+            <li><a href="public-page.html">公開ページの見え方</a></li>
+            <li><a href="shortcode.html">ショートコードで埋め込む</a></li>
+            <li><a href="url-settings.html">URL の設定</a></li>
+            <li><a href="structured-data.html">構造化データ (JSON-LD)</a></li>
+            <li class="section-label">設定と管理</li>
+            <li><a href="settings.html">設定の画面（全項目）</a></li>
+            <li><a href="usage-screen.html">「使い方」の画面</a></li>
+            <li><a href="update-uninstall.html">更新・停止・削除</a></li>
+            <li class="section-label">困ったとき</li>
+            <li><a href="examples.html">目的別の使い方</a></li>
+            <li><a href="faq.html">よくある質問</a></li>
+            <li><a href="troubleshooting.html">トラブルシューティング</a></li>
+            <li><a href="glossary.html">用語集</a></li>
+        </ul>
+    </nav>
+
+    <main class="content">
+        <h1>ショートコードで埋め込む</h1>
+        <p class="lead">ショートコードという短い記号を貼るだけで、記事・固定ページなどにプロフィールを出せます。全部を出すことも、一部だけを出すこともできます。</p>
+<figure class="infographic">
+<img src="images/infographics/shortcode-embed.png" alt="1 つのプロフィールを、いろいろな場所に出せます" class="lightbox-trigger">
+<figcaption>図: 1 つのプロフィールを、いろいろな場所に出せます</figcaption>
+</figure>
+
+<section id="s1">
+<h2>貼り付けかた</h2>
+<div class="step">
+<div class="step-number">1</div>
+<div class="step-content">
+<h3 style="margin-top:0">ショートコードをコピーする</h3>
+<p>「使い方」のタブを開き、「ショートコードでの埋め込み」の表で、使いたい行を押します。</p>
+<figure class="screenshot">
+<img src="images/screenshots/usage-10-copied.png" alt="押すとコピーされ、色が変わります" class="lightbox-trigger">
+<figcaption>画面: 押すとコピーされ、色が変わります</figcaption>
+</figure>
+</div>
+</div>
+<div class="step">
+<div class="step-number">2</div>
+<div class="step-content">
+<h3 style="margin-top:0">記事や固定ページに貼る</h3>
+<p>編集画面で「ショートコード」のブロックを足し、貼り付けます。クラシックエディターでは、本文にそのまま貼ります。</p>
+<figure class="screenshot">
+<img src="images/screenshots/shortcode-05-editor.png" alt="「ショートコード」のブロックに貼ったところ" class="lightbox-trigger">
+<figcaption>画面: 「ショートコード」のブロックに貼ったところ</figcaption>
+</figure>
+</div>
+</div>
+<div class="step">
+<div class="step-number">3</div>
+<div class="step-content">
+<h3 style="margin-top:0">公開して確かめる</h3>
+<p>ページを保存して、表示を確かめます。</p>
+<figure class="screenshot">
+<img src="images/screenshots/shortcode-02-embed-basic.png" alt="公開したページ。基本情報だけを出しています" class="lightbox-trigger">
+<figcaption>画面: 公開したページ。基本情報だけを出しています</figcaption>
+</figure>
+</div>
+</div>
+</section>
+
+<section id="s2">
+<h2>基本の形</h2>
+<pre><code>[kashiwazaki_profilepage]</code></pre>
+<p>何も付けないと、<a href="settings.html#basic">設定</a>の「メインプロフィール」に選んだ人が出ます。選んでいないときは、いちばん新しく公開したプロフィールが出ます。</p>
+<figure class="screenshot">
+<img src="images/screenshots/shortcode-01-embed-full.png" alt="プロフィール全体を、固定ページに出したところ" class="lightbox-trigger">
+<figcaption>画面: プロフィール全体を、固定ページに出したところ</figcaption>
+</figure>
+</section>
+
+<section id="s3">
+<h2>指定できること</h2>
+<table>
+<thead><tr><th style="white-space:nowrap">指定</th><th style="white-space:nowrap">意味</th><th>書かないとき</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td>どの人を出すか。プロフィールの番号を入れます</td><td>メインプロフィール</td></tr>
+<tr><td><code>section</code></td><td>どの部分を出すか</td><td>全部</td></tr>
+<tr><td><code>layout</code></td><td>並び順</td><td>設定で選んだ並び順</td></tr>
+</tbody>
+</table>
+<p>指定は、組み合わせて使えます。</p>
+<pre><code>[kashiwazaki_profilepage id="16" section="career"]</code></pre>
+<h3>id（どの人を出すか）</h3>
+<p>番号は、一覧で「編集」を押したときの、ブラウザの上の URL の最後にある数字です。設定の「メインプロフィール」の選択肢にも「#16 山田 花子」のように出ます。<code>id="#16"</code> のように <code>#</code> を付けたままでも使えます。数字として読めないときは、別の人を出さないように、何も出しません。</p>
+<h3>section（どの部分を出すか）</h3>
+<table>
+<thead><tr><th style="white-space:nowrap">書く言葉</th><th style="white-space:nowrap">出るもの</th></tr></thead>
+<tbody>
+<tr><td><code>all</code></td><td>全部（書かないときと同じ）</td></tr>
+<tr><td><code>basic</code></td><td>先頭（カバー画像・顔写真・氏名・自己紹介）・来歴・基本情報</td></tr>
+<tr><td><code>career</code></td><td>現職・以前の経歴・学歴・資格・受賞</td></tr>
+<tr><td><code>expertise</code></td><td>専門分野・対応言語・スキル</td></tr>
+<tr><td><code>works</code></td><td>書籍・論文・特許・商標・取材・講演</td></tr>
+<tr><td><code>books</code></td><td>書籍だけ</td></tr>
+<tr><td><code>tools</code></td><td>カスタムブロック</td></tr>
+<tr><td><code>media</code></td><td>動画配信</td></tr>
+<tr><td><code>contact</code></td><td>SNS / 外部プロフィールと、お問い合わせ</td></tr>
+</tbody>
+</table>
+<p>「趣味・特技」と「最終更新」は、全部を出すときだけ出ます。</p>
+<figure class="screenshot">
+<img src="images/screenshots/shortcode-04-embed-career.png" alt="section=&quot;career&quot; を指定したところ" class="lightbox-trigger">
+<figcaption>画面: <code>section="career"</code> を指定したところ</figcaption>
+</figure>
+<figure class="screenshot">
+<img src="images/screenshots/shortcode-03-embed-works.png" alt="section=&quot;works&quot; を指定したところ" class="lightbox-trigger">
+<figcaption>画面: <code>section="works"</code> を指定したところ</figcaption>
+</figure>
+<div class="callout callout-warning">
+<div class="callout-title">言葉のつづりに注意</div>
+<p>表に無い言葉を書くと、プロフィールの中身が何も出ません。出ないときは、つづりを確かめてください。</p>
+</div>
+<h3>layout（並び順）</h3>
+<table>
+<thead><tr><th style="white-space:nowrap">書く言葉</th><th style="white-space:nowrap">並び順</th></tr></thead>
+<tbody>
+<tr><td><code>default</code></td><td>標準</td></tr>
+<tr><td><code>page7_like</code></td><td>動画・趣味を先に</td></tr>
+</tbody>
+</table>
+<p>設定とは別の並び順にしたい場所だけに使います。</p>
+</section>
+
+<section id="s4">
+<h2>短い書き方</h2>
+<p>次の 2 つも、同じ働きをします。指定のしかたも同じです。</p>
+<pre><code>[kashiwazaki_profile]
+[ksppm_profile]</code></pre>
+</section>
+
+<section id="s5">
+<h2>よく使う例</h2>
+<table>
+<thead><tr><th>したいこと</th><th style="white-space:nowrap">書き方</th></tr></thead>
+<tbody>
+<tr><td>会社概要に、代表のプロフィール全体を出す</td><td><code>[kashiwazaki_<wbr>profilepage]</code></td></tr>
+<tr><td>記事の終わりに、著者の紹介だけを出す</td><td><code>[kashiwazaki_<wbr>profilepage id=<wbr>"16" section=<wbr>"basic"]</code></td></tr>
+<tr><td>著書の一覧ページを作る</td><td><code>[kashiwazaki_<wbr>profilepage id=<wbr>"16" section=<wbr>"books"]</code></td></tr>
+<tr><td>講師の経歴だけを見せる</td><td><code>[kashiwazaki_<wbr>profilepage id=<wbr>"16" section=<wbr>"career"]</code></td></tr>
+<tr><td>作ったツールの一覧を出す</td><td><code>[kashiwazaki_<wbr>profilepage id=<wbr>"16" section=<wbr>"tools"]</code></td></tr>
+</tbody>
+</table>
+<p>1 つのページに、違う指定のショートコードをいくつも貼れます。</p>
+</section>
+
+<section id="s6">
+<h2>覚えておくこと</h2>
+<ul>
+<li><strong>公開していないプロフィールは出ません。</strong> 下書き・レビュー待ち・非公開や、パスワードを付けたプロフィールは、見る権限のない人には何も出ません。</li>
+<li><strong>内容はいつも最新です。</strong> プロフィールを直すと、貼った先のページも変わります。</li>
+<li><strong>見出しの大きさが変わります。</strong> 貼った先のページの題名より大きくならないように、見出しが 1 段小さくなります。</li>
+<li><strong>構造化データは出ません。</strong> 構造化データが入るのは、プロフィールの公開ページだけです。同じ人のデータが、いくつものページに重なるのを防ぐためです。</li>
+</ul>
+</section>
+
+        <nav class="page-nav">
+            <a href="public-page.html" class="prev">公開ページの見え方</a>
+            <a href="url-settings.html" class="next">URL の設定</a>
+        </nav>
+
+        <footer class="manual-footer">
+            <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛 (Tsuyoshi Kashiwazaki)</a></p>
+            <p>プラグイン: Kashiwazaki SEO ProfilePage Maker v1.0.2</p>
+        </footer>
+    </main>
+
+    <div class="lightbox"></div>
+    <script src="js/manual.js?v=1"></script>
+</body>
+</html>

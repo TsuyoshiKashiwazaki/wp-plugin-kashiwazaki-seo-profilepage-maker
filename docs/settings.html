@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>設定の画面（全項目） - ProfilePage Maker マニュアル</title>
+    <link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+    <button class="hamburger-btn" aria-label="メニューを開く">&#9776;</button>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2 style="color:#fff;">ProfilePage Maker</h2>
+            <span class="version">v1.0.2</span>
+            <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
+        </div>
+        <ul>
+            <li><a href="index.html">概要</a></li>
+            <li><a href="setup.html">インストール・初期設定</a></li>
+            <li><a href="quickstart.html">最初のプロフィールを作る</a></li>
+            <li class="section-label">管理画面</li>
+            <li><a href="profile-list.html">プロフィール一覧</a></li>
+            <li><a href="profile.html">編集画面の見かた</a></li>
+            <li><a href="repeater.html">行を増やす欄と画像の使い方</a></li>
+            <li class="section-label">入力するタブ</li>
+            <li><a href="tab-basic.html">基本情報</a></li>
+            <li><a href="tab-identity.html">個人情報</a></li>
+            <li><a href="tab-contact.html">連絡先・SNS</a></li>
+            <li><a href="tab-career.html">経歴・所属</a></li>
+            <li><a href="tab-expertise.html">専門性・知識</a></li>
+            <li><a href="tab-works.html">著作・論文・特許</a></li>
+            <li><a href="custom-blocks.html">カスタムブロック</a></li>
+            <li><a href="tab-inquiry.html">お問い合わせ</a></li>
+            <li><a href="tab-media.html">画像・メディア</a></li>
+            <li class="section-label">公開と表示</li>
+            <li><a href="public-page.html">公開ページの見え方</a></li>
+            <li><a href="shortcode.html">ショートコードで埋め込む</a></li>
+            <li><a href="url-settings.html">URL の設定</a></li>
+            <li><a href="structured-data.html">構造化データ (JSON-LD)</a></li>
+            <li class="section-label">設定と管理</li>
+            <li><a href="settings.html">設定の画面（全項目）</a></li>
+            <li><a href="usage-screen.html">「使い方」の画面</a></li>
+            <li><a href="update-uninstall.html">更新・停止・削除</a></li>
+            <li class="section-label">困ったとき</li>
+            <li><a href="examples.html">目的別の使い方</a></li>
+            <li><a href="faq.html">よくある質問</a></li>
+            <li><a href="troubleshooting.html">トラブルシューティング</a></li>
+            <li><a href="glossary.html">用語集</a></li>
+        </ul>
+    </nav>
+
+    <main class="content">
+        <h1>設定の画面（全項目）</h1>
+        <p class="lead">「設定」の画面にある項目を、上から 1 つずつ説明します。設定を変えられるのは管理者だけです。</p>
+<figure class="infographic">
+<img src="images/infographics/settings-five.png" alt="設定は 5 つのまとまりに分かれています" class="lightbox-trigger">
+<figcaption>図: 設定は 5 つのまとまりに分かれています</figcaption>
+</figure>
+
+<section id="s1">
+<h2>画面の見かた</h2>
+<figure class="screenshot">
+<img src="images/screenshots/settings-01-all.png" alt="設定の画面。番号は下の表と対応しています" class="lightbox-trigger">
+<figcaption>画面: 設定の画面。番号は下の表と対応しています</figcaption>
+</figure>
+<table>
+<thead><tr><th style="white-space:nowrap">番号</th><th style="white-space:nowrap">まとまり</th><th style="white-space:nowrap">内容</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>基本設定</td><td>ショートコードで、はじめに出す人</td></tr>
+<tr><td>2</td><td>構造化データ (JSON-LD)</td><td>検索エンジンや AI に伝えるデータ</td></tr>
+<tr><td>3</td><td>URL と編集できる人</td><td>URL の形と、使う人の範囲</td></tr>
+<tr><td>4</td><td>表示オプション</td><td>公開ページでの見せ方</td></tr>
+<tr><td>5</td><td>プラグインを削除するとき</td><td>データを残すか、消すか</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="s2">
+<h2>設定を保存する</h2>
+<div class="step">
+<div class="step-number">1</div>
+<div class="step-content">
+<h3 style="margin-top:0">項目を変える</h3>
+<p>変えると、下のボタンの横に「未保存の変更があります」と出ます。</p>
+<figure class="screenshot">
+<img src="images/screenshots/settings-08-dirty.png" alt="まだ保存していないとき" class="lightbox-trigger">
+<figcaption>画面: まだ保存していないとき</figcaption>
+</figure>
+</div>
+</div>
+<div class="step">
+<div class="step-number">2</div>
+<div class="step-content">
+<h3 style="margin-top:0">「設定を保存」を押す</h3>
+<p>画面のいちばん下のボタンです。「設定を保存しました。」と出れば完了です。</p>
+<figure class="screenshot">
+<img src="images/screenshots/settings-09-saved.png" alt="保存できたとき" class="lightbox-trigger">
+<figcaption>画面: 保存できたとき</figcaption>
+</figure>
+</div>
+</div>
+</section>
+
+<section id="basic">
+<h2>1. 基本設定</h2>
+<figure class="screenshot">
+<img src="images/screenshots/settings-02-basic.png" alt="「基本設定」" class="lightbox-trigger">
+<figcaption>画面: 「基本設定」</figcaption>
+</figure>
+<h3>メインプロフィール</h3>
+<p><a href="shortcode.html">ショートコード</a>で、番号を付けなかったときに出る人を選びます。</p>
+<table>
+<thead><tr><th style="white-space:nowrap">選択</th><th style="white-space:nowrap">結果</th></tr></thead>
+<tbody>
+<tr><td>— 最新を自動選択 —</td><td>いちばん新しく公開したプロフィールが出ます（はじめの状態）</td></tr>
+<tr><td>#16 山田 花子 など</td><td>いつもその人が出ます</td></tr>
+<tr><td>選んだ人を削除したあと</td><td>いちばん新しく公開したプロフィールが出ます</td></tr>
+</tbody>
+</table>
+<p>人を選ぶと、横に「プレビュー」のボタンと、いまの状態が出ます。押すと、そのプロフィールが開きます。</p>
+<div class="callout callout-tip">
+<div class="callout-title">2 人以上いるとき</div>
+<p>自動選択のままだと、新しい人を公開するたびに、出る人が変わります。代表の人を決めて選んでおいてください。</p>
+</div>
+</section>
+
+<section id="jsonld">
+<h2>2. 構造化データ (JSON-LD)</h2>
+<figure class="screenshot">
+<img src="images/screenshots/settings-03-jsonld.png" alt="「構造化データ (JSON-LD)」" class="lightbox-trigger">
+<figcaption>画面: 「構造化データ (JSON-LD)」</figcaption>
+</figure>
+<table>
+<thead><tr><th style="white-space:nowrap">項目</th><th style="white-space:nowrap">意味</th><th>はじめの状態</th></tr></thead>
+<tbody>
+<tr><td>JSON-LD を出力する</td><td>構造化データを公開ページに入れます。ほかの方法で出している場合だけ、オフにします</td><td>オン</td></tr>
+<tr><td>出力位置</td><td>「ページの先頭 (推奨)」のままで使います。テーマやほかのプラグインの影響で出ないときだけ「ページの末尾」にします</td><td>ページの先頭</td></tr>
+<tr><td>音声読み上げ向けの指定 (speakable) を出力する</td><td>氏名・肩書・自己紹介が、読み上げに向く部分だと伝えます</td><td>オン</td></tr>
+<tr><td>パンくず (BreadcrumbList) を出力する</td><td>道順のデータを出します。ほかのプラグインやテーマが出していないときだけ、オンにします</td><td>オフ</td></tr>
+</tbody>
+</table>
+<p>くわしくは<a href="structured-data.html">構造化データ</a>を見てください。</p>
+<div class="callout callout-note">
+<div class="callout-title">1.0.1 以前から使っているサイト</div>
+<p>パンくずの設定は、それまでの状態のまま引き継がれます。</p>
+</div>
+</section>
+
+<section id="url">
+<h2>3. URL と編集できる人</h2>
+<figure class="screenshot">
+<img src="images/screenshots/settings-04-url.png" alt="「URL と編集できる人」" class="lightbox-trigger">
+<figcaption>画面: 「URL と編集できる人」</figcaption>
+</figure>
+<h3>URL プレフィックス</h3>
+<p>URL の、スラッグの前に付く言葉を登録します。増やし方・消し方・メッセージは<a href="url-settings.html">URL の設定</a>で説明しています。</p>
+<h3>/{スラッグ}/ の URL からもプロフィールを開けるようにする</h3>
+<p>プレフィックスの無い URL を開いた人を、正しい URL へ転送します。はじめはオフです。以前その形で公開していたサイトだけ、オンにします。</p>
+<h3>プロフィールを編集できる人</h3>
+<figure class="screenshot">
+<img src="images/screenshots/settings-05-who.png" alt="「それぞれの違いを見る」を開いたところ" class="lightbox-trigger">
+<figcaption>画面: 「それぞれの違いを見る」を開いたところ</figcaption>
+</figure>
+<table>
+<thead><tr><th style="white-space:nowrap">選択</th><th>編集できる人</th><th>向いている使い方</th></tr></thead>
+<tbody>
+<tr><td>プロフィール専用の権限 (推奨)</td><td>管理者と編集者が、すべてのプロフィールを編集できます</td><td>少ない人数で管理する</td></tr>
+<tr><td>投稿と同じ</td><td>上に加えて、投稿者は自分のプロフィールを編集・公開でき、寄稿者は下書きを作れます</td><td>社員や執筆者に、自分の分を書いてもらう</td></tr>
+<tr><td>固定ページと同じ</td><td>固定ページを編集できる人（ふつうは管理者と編集者）</td><td>固定ページと同じ人に任せる</td></tr>
+</tbody>
+</table>
+<p>変わるのは編集できる人だけです。公開ページの URL と見た目、入力した内容は変わりません。</p>
+</section>
+
+<section id="display">
+<h2>4. 表示オプション</h2>
+<figure class="screenshot">
+<img src="images/screenshots/settings-06-display.png" alt="「表示オプション」" class="lightbox-trigger">
+<figcaption>画面: 「表示オプション」</figcaption>
+</figure>
+<h3>テーマが出すページの題名と同じ名前は、重ねて出さない</h3>
+<p>多くのテーマは、ページのいちばん上に題名を出します。プロフィールの名前と同じだと、名前が 2 回並びます。オンにすると、2 回目を出しません。</p>
+<figure class="screenshot">
+<img src="images/screenshots/settings-13-name-twice.png" alt="オフのとき。名前が 2 回出ています" class="lightbox-trigger">
+<figcaption>画面: オフのとき。名前が 2 回出ています</figcaption>
+</figure>
+<figure class="screenshot">
+<img src="images/screenshots/settings-14-name-once.png" alt="オンのとき。名前は 1 回です" class="lightbox-trigger">
+<figcaption>画面: オンのとき。名前は 1 回です</figcaption>
+</figure>
+<p>新しく入れたサイトではオン、1.0.1 以前から更新したサイトではオフから始まります。題名を出さないテーマや、題名と名前が違うプロフィールでは、オンでも名前が出ます。</p>
+<h3>「趣味・特技」セクションに「スキル」を統合表示する</h3>
+<table>
+<thead><tr><th style="white-space:nowrap">状態</th><th style="white-space:nowrap">結果</th></tr></thead>
+<tbody>
+<tr><td>オフ（はじめの状態）</td><td>スキルは「専門性・知識」に出ます</td></tr>
+<tr><td>オン</td><td>スキルの名前が「趣味・特技」に出て、「専門性・知識」には出なくなります</td></tr>
+</tbody>
+</table>
+<figure class="screenshot">
+<img src="images/screenshots/settings-12-skills-hobbies.png" alt="オンのとき。スキルの一覧と、趣味の文章がいっしょに出ます" class="lightbox-trigger">
+<figcaption>画面: オンのとき。スキルの一覧と、趣味の文章がいっしょに出ます</figcaption>
+</figure>
+<h3>SNS / 外部プロフィール リンクに文字ラベルを表示する</h3>
+<table>
+<thead><tr><th style="white-space:nowrap">状態</th><th style="white-space:nowrap">結果</th></tr></thead>
+<tbody>
+<tr><td>オフ（はじめの状態）</td><td>アイコンだけが出ます</td></tr>
+<tr><td>オン</td><td>アイコンと、サービス名が並んで出ます</td></tr>
+</tbody>
+</table>
+<figure class="screenshot">
+<img src="images/screenshots/settings-11-sns-label.png" alt="オンのとき" class="lightbox-trigger">
+<figcaption>画面: オンのとき</figcaption>
+</figure>
+<h3>セクションの並び順</h3>
+<table>
+<thead><tr><th style="white-space:nowrap">選択</th><th style="white-space:nowrap">並び方</th></tr></thead>
+<tbody>
+<tr><td>標準</td><td>経歴・専門性・実績を先に、動画と趣味を最後に出します</td></tr>
+<tr><td>動画・趣味を先に</td><td>SNS の次に動画、経歴の次に趣味とカスタムブロックを出します</td></tr>
+</tbody>
+</table>
+<p>全部の順番は<a href="public-page.html#order">公開ページの見え方</a>の表にあります。ショートコードの <code>layout</code> で、貼る場所ごとに変えることもできます。</p>
+</section>
+
+<section id="uninstall">
+<h2>5. プラグインを削除するとき</h2>
+<figure class="screenshot">
+<img src="images/screenshots/settings-07-uninstall.png" alt="「プラグインを削除するとき」" class="lightbox-trigger">
+<figcaption>画面: 「プラグインを削除するとき」</figcaption>
+</figure>
+<table>
+<thead><tr><th style="white-space:nowrap">状態</th><th>プラグインを削除すると</th></tr></thead>
+<tbody>
+<tr><td>オフ（はじめの状態）</td><td>プロフィールと設定は残ります。もう一度入れれば、そのまま使えます</td></tr>
+<tr><td>オン</td><td>すべてのプロフィールと設定が消えます。元に戻せません</td></tr>
+</tbody>
+</table>
+<p>停止しただけでは、どちらの場合も消えません。くわしくは<a href="update-uninstall.html">更新・停止・削除</a>を見てください。</p>
+</section>
+
+<section id="s8">
+<h2>この画面に出るメッセージ</h2>
+<table>
+<thead><tr><th>メッセージ</th><th style="white-space:nowrap">意味</th></tr></thead>
+<tbody>
+<tr><td>設定を保存しました。</td><td>保存できました</td></tr>
+<tr><td>未保存の変更があります</td><td>変えましたが、まだ保存していません</td></tr>
+<tr><td>プレフィックス「…」は … 件のプロフィールが使用中のため削除できません。</td><td><a href="url-settings.html">URL の設定</a>を見てください</td></tr>
+<tr><td>プレフィックス「…」は既存の固定ページと同名のため登録できません。</td><td>別の言葉にします</td></tr>
+<tr><td>「…」は登録できません。</td><td>使えない文字か、WordPress が使っている名前です</td></tr>
+<tr><td>設定を変更する権限がありません。</td><td>設定を変えられるのは管理者だけです</td></tr>
+</tbody>
+</table>
+</section>
+
+        <nav class="page-nav">
+            <a href="structured-data.html" class="prev">構造化データ (JSON-LD)</a>
+            <a href="usage-screen.html" class="next">「使い方」の画面</a>
+        </nav>
+
+        <footer class="manual-footer">
+            <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛 (Tsuyoshi Kashiwazaki)</a></p>
+            <p>プラグイン: Kashiwazaki SEO ProfilePage Maker v1.0.2</p>
+        </footer>
+    </main>
+
+    <div class="lightbox"></div>
+    <script src="js/manual.js?v=1"></script>
+</body>
+</html>

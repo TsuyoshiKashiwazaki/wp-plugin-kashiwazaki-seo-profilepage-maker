@@ -11,104 +11,176 @@
     <nav class="sidebar">
         <div class="sidebar-header">
             <h2 style="color:#fff;">ProfilePage Maker</h2>
-            <span class="version">v1.0.1</span>
+            <span class="version">v1.0.2</span>
             <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
         </div>
         <ul>
             <li><a href="index.html">概要</a></li>
             <li><a href="setup.html">インストール・初期設定</a></li>
-            <li><a href="profile.html">プロフィールの作成・編集</a></li>
+            <li><a href="quickstart.html">最初のプロフィールを作る</a></li>
+            <li class="section-label">管理画面</li>
+            <li><a href="profile-list.html">プロフィール一覧</a></li>
+            <li><a href="profile.html">編集画面の見かた</a></li>
+            <li><a href="repeater.html">行を増やす欄と画像の使い方</a></li>
+            <li class="section-label">入力するタブ</li>
+            <li><a href="tab-basic.html">基本情報</a></li>
+            <li><a href="tab-identity.html">個人情報</a></li>
+            <li><a href="tab-contact.html">連絡先・SNS</a></li>
+            <li><a href="tab-career.html">経歴・所属</a></li>
+            <li><a href="tab-expertise.html">専門性・知識</a></li>
+            <li><a href="tab-works.html">著作・論文・特許</a></li>
+            <li><a href="custom-blocks.html">カスタムブロック</a></li>
+            <li><a href="tab-inquiry.html">お問い合わせ</a></li>
+            <li><a href="tab-media.html">画像・メディア</a></li>
+            <li class="section-label">公開と表示</li>
+            <li><a href="public-page.html">公開ページの見え方</a></li>
+            <li><a href="shortcode.html">ショートコードで埋め込む</a></li>
+            <li><a href="url-settings.html">URL の設定</a></li>
             <li><a href="structured-data.html">構造化データ (JSON-LD)</a></li>
-            <li><a href="url-settings.html">設定（全オプション）</a></li>
-            <li><a href="custom-blocks.html">カスタムブロックとショートコード</a></li>
+            <li class="section-label">設定と管理</li>
+            <li><a href="settings.html">設定の画面（全項目）</a></li>
+            <li><a href="usage-screen.html">「使い方」の画面</a></li>
+            <li><a href="update-uninstall.html">更新・停止・削除</a></li>
+            <li class="section-label">困ったとき</li>
+            <li><a href="examples.html">目的別の使い方</a></li>
+            <li><a href="faq.html">よくある質問</a></li>
             <li><a href="troubleshooting.html">トラブルシューティング</a></li>
+            <li><a href="glossary.html">用語集</a></li>
         </ul>
     </nav>
 
     <main class="content">
         <h1>インストール・初期設定</h1>
-        <p class="lead">プラグインのインストールから最初のプロフィール作成まで、ステップバイステップで解説します。</p>
+        <p class="lead">プラグインを入れて有効化し、最初に見ておく設定を確かめるまでを説明します。はじめての方は、上から順に進めてください。</p>
+<figure class="infographic">
+<img src="images/infographics/setup-steps.png" alt="使い始めるまでの 4 つのステップ" class="lightbox-trigger">
+<figcaption>図: 使い始めるまでの 4 つのステップ</figcaption>
+</figure>
 
-        <section>
-            <h2>インストール方法</h2>
-            <div class="step">
-                <div class="step-number">1</div>
-                <div class="step-body">
-                    <h3>プラグインをアップロード</h3>
-                    <p>プラグインフォルダ <code>wp-plugin-kashiwazaki-seo-profilepage-maker</code> を <code>/wp-content/plugins/</code> にアップロードします。</p>
-                </div>
-            </div>
-            <div class="step">
-                <div class="step-number">2</div>
-                <div class="step-body">
-                    <h3>プラグインを有効化</h3>
-                    <p>WordPress 管理画面の「プラグイン」一覧から <strong>Kashiwazaki SEO ProfilePage Maker</strong> を有効化します。有効化時に URL ルーティング (リライトルール) が自動登録されます。</p>
-                </div>
-            </div>
-            <div class="step">
-                <div class="step-number">3</div>
-                <div class="step-body">
-                    <h3>メニューを確認</h3>
-                    <p>左メニューに <strong>Kashiwazaki SEO ProfilePage Maker</strong> が追加されます。ここからプロフィールの作成・管理を行います。</p>
-                    <figure class="screenshot">
-                        <img src="images/screenshots/00-menu-location.png" alt="管理画面サイドバーのメニュー位置" class="lightbox-trigger">
-                        <figcaption>図: 管理画面サイドバーに追加されるメニュー</figcaption>
-                    </figure>
-                </div>
-            </div>
-            <div class="callout callout-tip">
-                <p>有効化後にプロフィールページが 404 になる場合は、WordPress 管理画面の「設定 → パーマリンク」を一度開いて保存し、リライトルールを再生成してください。</p>
-            </div>
-        </section>
+<section id="s1">
+<h2>始める前に確かめること</h2>
+<ul>
+<li>WordPress が 6.0 以上、PHP が 8.0 以上であること（管理画面の「ツール」→「サイトヘルス」→「情報」で確かめられます）</li>
+<li>プラグインを追加できる管理者のアカウントでログインしていること</li>
+<li>プラグインの ZIP ファイルが手元にあること（下の「ZIP ファイルを用意する」を見てください）</li>
+</ul>
+<h3>ZIP ファイルを用意する</h3>
+<p><a href="https://github.com/TsuyoshiKashiwazaki/wp-plugin-kashiwazaki-seo-profilepage-maker" target="_blank" rel="noopener">GitHub の配布ページ</a>を開き、緑の「Code」ボタンから「Download ZIP」を押すと、手元に保存できます。</p>
+<p>この ZIP の中のフォルダーは、名前の後ろに <code>-main</code> が付いています。ZIP を開いて、フォルダーの名前を <code>wp-plugin-kashiwazaki-seo-profilepage-maker</code> に直し、フォルダーごと ZIP にまとめ直してから入れてください。いつも同じ名前にしておくと、次の版に更新するときに、上書きで入れられます。</p>
+<div class="callout callout-warning">
+<div class="callout-title">1.0.1 以前を使っている方へ</div>
+<p>すでにこのプラグインが入っている場合は、古い版を<strong>削除せずに</strong>、<a href="update-uninstall.html#update">上書きで更新</a>してください。1.0.1 以前は、削除すると入力したプロフィールも消えます。</p>
+</div>
+</section>
 
-        <section>
-            <h2>管理画面の構成</h2>
-            <p>メニューを開くと、以下の 4 つのタブで構成された管理画面が表示されます。</p>
-            <ul>
-                <li><strong>プロフィール一覧</strong> — 作成済みプロフィールの一覧。状態 (公開 / 下書き / 非公開 / レビュー待ち) や URL を確認し、編集・表示・削除ができます。</li>
-                <li><strong>新規プロフィール</strong> — 新しいプロフィールを作成する入力フォーム。</li>
-                <li><strong>設定</strong> — JSON-LD の出力、URL プレフィックス、表示順プリセットなどプラグイン全体の設定 (この画面のみ管理者権限が必要)。</li>
-                <li><strong>使い方</strong> — ショートコードや URL の仕組みなどの簡易ヘルプ。</li>
-            </ul>
-            <figure class="screenshot">
-                <img src="images/screenshots/01-profile-list.png" alt="プロフィール一覧画面" class="lightbox-trigger">
-                <figcaption>図: プロフィール一覧画面 (タブ・検索・状態フィルタ・操作ボタン)</figcaption>
-            </figure>
-        </section>
+<section id="s2">
+<h2>インストールの手順</h2>
+<div class="step">
+<div class="step-number">1</div>
+<div class="step-content">
+<h3 style="margin-top:0">プラグインを追加する画面を開く</h3>
+<p>左メニューの「プラグイン」→「プラグインを追加」を開き、上の「プラグインのアップロード」を押します。</p>
+<figure class="screenshot">
+<img src="images/screenshots/setup-01-add-plugin.png" alt="「プラグインのアップロード」を押します" class="lightbox-trigger">
+<figcaption>画面: 「プラグインのアップロード」を押します</figcaption>
+</figure>
+</div>
+</div>
+<div class="step">
+<div class="step-number">2</div>
+<div class="step-content">
+<h3 style="margin-top:0">ZIP ファイルを選んで入れる</h3>
+<p>ファイルを選ぶボタンから ZIP を選び、「今すぐインストール」を押します。</p>
+<figure class="screenshot">
+<img src="images/screenshots/setup-02-upload.png" alt="ZIP を選ぶと「今すぐインストール」が押せるようになります" class="lightbox-trigger">
+<figcaption>画面: ZIP を選ぶと「今すぐインストール」が押せるようになります</figcaption>
+</figure>
+</div>
+</div>
+<div class="step">
+<div class="step-number">3</div>
+<div class="step-content">
+<h3 style="margin-top:0">有効化する</h3>
+<p>「プラグインのインストールが完了しました。」と出たら、「プラグインを有効化」を押します。</p>
+<figure class="screenshot">
+<img src="images/screenshots/setup-03-installed.png" alt="入れ終わった画面" class="lightbox-trigger">
+<figcaption>画面: 入れ終わった画面</figcaption>
+</figure>
+</div>
+</div>
+<div class="step">
+<div class="step-number">4</div>
+<div class="step-content">
+<h3 style="margin-top:0">有効になったことを確かめる</h3>
+<p>プラグインの一覧に戻り、「プラグインを有効化しました。」と出れば完了です。</p>
+<figure class="screenshot">
+<img src="images/screenshots/setup-05-activated.png" alt="有効になると、名前の下が「設定｜無効化」に変わります" class="lightbox-trigger">
+<figcaption>画面: 有効になると、名前の下が「設定｜無効化」に変わります</figcaption>
+</figure>
+</div>
+</div>
+<div class="callout callout-note">
+<div class="callout-title">あとで有効化するとき</div>
+<p>有効化しないままにした場合は、プラグインの一覧で名前の下の「有効化」を押してください。</p>
+</div>
+<figure class="screenshot">
+<img src="images/screenshots/setup-04-inactive.png" alt="まだ有効化していないときの表示" class="lightbox-trigger">
+<figcaption>画面: まだ有効化していないときの表示</figcaption>
+</figure>
+<h3>ZIP が大きすぎて入らないとき</h3>
+<p>サーバーの決まりで、画面から送れるファイルの大きさに上限があることがあります。その場合は、ZIP を手元で開き、出てきたフォルダーを FTP などでサーバーのプラグイン用のフォルダーに置いてから、プラグインの一覧で「有効化」を押します。</p>
+</section>
 
-        <section>
-            <h2>最初のプロフィールを作成する</h2>
-            <div class="step">
-                <div class="step-number">1</div>
-                <div class="step-body">
-                    <p>「<strong>新規プロフィール</strong>」タブを開きます。</p>
-                </div>
-            </div>
-            <div class="step">
-                <div class="step-number">2</div>
-                <div class="step-body">
-                    <p>「基本情報」タブで氏名・肩書・自己紹介などを入力します。必須項目は氏名です。</p>
-                </div>
-            </div>
-            <div class="step">
-                <div class="step-number">3</div>
-                <div class="step-body">
-                    <p>必要に応じて他のタブ (経歴・著作・論文など) を入力し、ページ下部の保存ボタンで公開します。</p>
-                </div>
-            </div>
-            <div class="callout callout-tip">
-                <p>入力フォームの詳しい使い方は「<a href="profile.html">プロフィールの作成・編集</a>」を参照してください。</p>
-            </div>
-        </section>
+<section id="s3">
+<h2>メニューの場所</h2>
+<p>有効化すると、左メニューに「Kashiwazaki SEO ProfilePage Maker」が加わります。下に「プロフィール一覧」「新規プロフィール」「設定」が並びます。「使い方」は、画面の上のタブから開きます。</p>
+<figure class="screenshot">
+<img src="images/screenshots/setup-06-menu.png" alt="左メニューの場所（オレンジの枠）と、最初に開く画面" class="lightbox-trigger">
+<figcaption>画面: 左メニューの場所（オレンジの枠）と、最初に開く画面</figcaption>
+</figure>
+<h3>4 つのタブ</h3>
+<table>
+<thead><tr><th style="white-space:nowrap">タブ</th><th style="white-space:nowrap">内容</th><th style="white-space:nowrap">使える人</th></tr></thead>
+<tbody>
+<tr><td>プロフィール一覧</td><td>作ったプロフィールの一覧</td><td>プロフィールを編集できる人</td></tr>
+<tr><td>新規プロフィール</td><td>新しく作る画面</td><td>プロフィールを編集できる人</td></tr>
+<tr><td>設定</td><td>全体の設定</td><td>管理者だけ</td></tr>
+<tr><td>使い方</td><td>簡単な説明と、コピーできるショートコード</td><td>プロフィールを編集できる人</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="s4">
+<h2>最初に見ておく設定</h2>
+<p>入れた直後の設定のままで使い始められます。次の 3 つだけ、サイトに合っているかを見ておくと安心です。</p>
+<table>
+<thead><tr><th style="white-space:nowrap">設定</th><th>最初の状態</th><th>変えたほうがよい場合</th></tr></thead>
+<tbody>
+<tr><td>URL プレフィックス</td><td><code>/profile/</code></td><td><code>/member/</code> や <code>/staff/</code> など、別の言葉の下に置きたいとき</td></tr>
+<tr><td>パンくずを出力する</td><td>オフ</td><td>ほかのプラグインやテーマが、パンくずの構造化データを<strong>出していない</strong>とき</td></tr>
+<tr><td>プロフィールを編集できる人</td><td>プロフィール専用の権限</td><td>投稿者や寄稿者にも、自分のプロフィールを書いてもらいたいとき</td></tr>
+</tbody>
+</table>
+<p>それぞれの意味は、<a href="settings.html">設定の画面（全項目）</a>で説明しています。</p>
+<div class="callout callout-tip">
+<div class="callout-title">URL は公開する前に決めると楽です</div>
+<p>URL プレフィックスはあとから変えられます。前の URL を開いた人は新しい URL へ転送されますが、名刺や印刷物に載せる前に決めておくと、手直しが要りません。</p>
+</div>
+</section>
+
+<section id="s5">
+<h2>次にすること</h2>
+<p>準備ができました。<a href="quickstart.html">最初のプロフィールを作る</a>に進んでください。</p>
+</section>
 
         <nav class="page-nav">
-            <a href="index.html" class="prev">&laquo; 概要</a>
-            <a href="profile.html" class="next">プロフィールの作成・編集 &raquo;</a>
+            <a href="index.html" class="prev">概要</a>
+            <a href="quickstart.html" class="next">最初のプロフィールを作る</a>
         </nav>
 
         <footer class="manual-footer">
             <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛 (Tsuyoshi Kashiwazaki)</a></p>
-            <p>プラグイン: Kashiwazaki SEO ProfilePage Maker v1.0.1</p>
+            <p>プラグイン: Kashiwazaki SEO ProfilePage Maker v1.0.2</p>
         </footer>
     </main>
 

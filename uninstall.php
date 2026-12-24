@@ -2,13 +2,11 @@
 /**
  * Kashiwazaki SEO ProfilePage Maker - Uninstall handler
  *
- * (v0.0.15-beta): プラグイン削除時に option / meta / transient / capability を完全 cleanup。
- * WordPress.org Plugin Directory ガイドライン推奨。
+ * WordPress の「プラグイン」画面でこのプラグインを削除したときに 1 回だけ読み込まれる。
+ * (停止しただけのときは読み込まれない)
  *
- * 注意: 本ファイルは WordPress により plugin deletion 時のみロードされる (uninstall hook)。
- *       activation/deactivation 時には実行されない。
- *       単にプラグインを deactivate しただけではデータは残る (意図的、誤削除防止)。
- *       完全削除時 (Plugins > Delete plugin) のみ実行。
+ * 入力したプロフィールと設定は、標準では残す。入れ直せばそのまま使える。
+ * 設定の「プラグインを削除するときに、プロフィールと設定も消す」をオンにしているサイトだけ、すべて消す。
  */
 
 if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
@@ -17,21 +15,10 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 
 global $wpdb;
 
-// (1) 全 ksppm_profile CPT の post + meta を削除
-$cpt = 'ksppm_profile';
-$post_ids = $wpdb->get_col( $wpdb->prepare(
-	"SELECT ID FROM {$wpdb->posts} WHERE post_type = %s",
-	$cpt
-) );
-foreach ( $post_ids as $post_id ) {
-	wp_delete_post( (int) $post_id, true ); // force delete (skip trash)
-}
+$ksppm_settings    = get_option( 'ksppm_settings', array() );
+$ksppm_delete_data = is_array( $ksppm_settings ) && ! empty( $ksppm_settings['delete_data_on_uninstall'] );
 
-// (2) Plugin options を削除
-delete_option( 'ksppm_settings' );
-delete_site_option( 'ksppm_settings' ); // multisite 用 (将来対応)
-
-// (3) Transient cache を削除
+// (1) 一時的な控え (作り直せるもの) と URL 規則は、どちらの場合も片付ける
 $transient_prefix = '_transient_ksppm_';
 $site_transient_prefix = '_site_transient_ksppm_';
 $wpdb->query( $wpdb->prepare(
@@ -45,8 +32,28 @@ $wpdb->query( $wpdb->prepare(
 	$wpdb->esc_like( '_transient_timeout_ksppm_' ) . '%',
 	$wpdb->esc_like( '_site_transient_timeout_ksppm_' ) . '%'
 ) );
+delete_option( 'rewrite_rules' ); // 次の表示で WordPress が作り直す
 
-// (4) Custom capabilities を全 role から削除
+if ( ! $ksppm_delete_data ) {
+	return;
+}
+
+// ここから先は、設定で「プロフィールと設定も消す」を選んだサイトだけ
+// (2) 全 ksppm_profile CPT の post + meta を削除
+$cpt = 'ksppm_profile';
+$post_ids = $wpdb->get_col( $wpdb->prepare(
+	"SELECT ID FROM {$wpdb->posts} WHERE post_type = %s",
+	$cpt
+) );
+foreach ( $post_ids as $post_id ) {
+	wp_delete_post( (int) $post_id, true ); // force delete (skip trash)
+}
+
+// (3) 設定を削除
+delete_option( 'ksppm_settings' );
+delete_site_option( 'ksppm_settings' ); // multisite 用 (将来対応)
+
+// (4) このプラグイン用の権限を全 role から削除
 $capabilities = array(
 	'edit_ksppm_profile', 'read_ksppm_profile', 'delete_ksppm_profile',
 	'edit_ksppm_profiles', 'edit_others_ksppm_profiles', 'publish_ksppm_profiles',
@@ -62,6 +69,3 @@ foreach ( $roles as $role_slug => $role_data ) {
 		$role->remove_cap( $cap );
 	}
 }
-
-// (5) Rewrite rules を flush (CPT rewrite を確実に削除)
-flush_rewrite_rules();

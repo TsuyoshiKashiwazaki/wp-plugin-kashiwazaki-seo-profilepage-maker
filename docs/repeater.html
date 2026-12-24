@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>行を増やす欄と画像の使い方 - ProfilePage Maker マニュアル</title>
+    <link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+    <button class="hamburger-btn" aria-label="メニューを開く">&#9776;</button>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2 style="color:#fff;">ProfilePage Maker</h2>
+            <span class="version">v1.0.2</span>
+            <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
+        </div>
+        <ul>
+            <li><a href="index.html">概要</a></li>
+            <li><a href="setup.html">インストール・初期設定</a></li>
+            <li><a href="quickstart.html">最初のプロフィールを作る</a></li>
+            <li class="section-label">管理画面</li>
+            <li><a href="profile-list.html">プロフィール一覧</a></li>
+            <li><a href="profile.html">編集画面の見かた</a></li>
+            <li><a href="repeater.html">行を増やす欄と画像の使い方</a></li>
+            <li class="section-label">入力するタブ</li>
+            <li><a href="tab-basic.html">基本情報</a></li>
+            <li><a href="tab-identity.html">個人情報</a></li>
+            <li><a href="tab-contact.html">連絡先・SNS</a></li>
+            <li><a href="tab-career.html">経歴・所属</a></li>
+            <li><a href="tab-expertise.html">専門性・知識</a></li>
+            <li><a href="tab-works.html">著作・論文・特許</a></li>
+            <li><a href="custom-blocks.html">カスタムブロック</a></li>
+            <li><a href="tab-inquiry.html">お問い合わせ</a></li>
+            <li><a href="tab-media.html">画像・メディア</a></li>
+            <li class="section-label">公開と表示</li>
+            <li><a href="public-page.html">公開ページの見え方</a></li>
+            <li><a href="shortcode.html">ショートコードで埋め込む</a></li>
+            <li><a href="url-settings.html">URL の設定</a></li>
+            <li><a href="structured-data.html">構造化データ (JSON-LD)</a></li>
+            <li class="section-label">設定と管理</li>
+            <li><a href="settings.html">設定の画面（全項目）</a></li>
+            <li><a href="usage-screen.html">「使い方」の画面</a></li>
+            <li><a href="update-uninstall.html">更新・停止・削除</a></li>
+            <li class="section-label">困ったとき</li>
+            <li><a href="examples.html">目的別の使い方</a></li>
+            <li><a href="faq.html">よくある質問</a></li>
+            <li><a href="troubleshooting.html">トラブルシューティング</a></li>
+            <li><a href="glossary.html">用語集</a></li>
+        </ul>
+    </nav>
+
+    <main class="content">
+        <h1>行を増やす欄と画像の使い方</h1>
+        <p class="lead">経歴・資格・著書・SNS のように、何件でも足せる欄の使い方と、画像の選び方を説明します。どのタブでも操作は同じです。</p>
+<figure class="infographic">
+<img src="images/infographics/repeater-flow.png" alt="行を足す・入力する・並べ替える・消す" class="lightbox-trigger">
+<figcaption>図: 行を足す・入力する・並べ替える・消す</figcaption>
+</figure>
+
+<section id="s1">
+<h2>行を足して入力する</h2>
+<div class="step">
+<div class="step-number">1</div>
+<div class="step-content">
+<h3 style="margin-top:0">追加のリンクを押す</h3>
+<p>はじめは「+ 学歴 を追加」のようなリンクだけが出ています。これを押します。</p>
+<figure class="screenshot">
+<img src="images/screenshots/repeater-01-empty.png" alt="まだ 1 件も無いとき" class="lightbox-trigger">
+<figcaption>画面: まだ 1 件も無いとき</figcaption>
+</figure>
+</div>
+</div>
+<div class="step">
+<div class="step-number">2</div>
+<div class="step-content">
+<h3 style="margin-top:0">開いた行に入力する</h3>
+<p>新しい行が開くので、分かるものだけを入力します。全部の欄を埋める必要はありません。</p>
+<figure class="screenshot">
+<img src="images/screenshots/repeater-02-added.png" alt="新しい行は「(未入力)」と出ます" class="lightbox-trigger">
+<figcaption>画面: 新しい行は「(未入力)」と出ます</figcaption>
+</figure>
+</div>
+</div>
+<div class="step">
+<div class="step-number">3</div>
+<div class="step-content">
+<h3 style="margin-top:0">続けて足す</h3>
+<p>入力すると、最初の欄の内容が行の見出しになります。もう 1 件足すときは、もう一度リンクを押します。</p>
+<figure class="screenshot">
+<img src="images/screenshots/repeater-03-filled.png" alt="学校名が見出しになりました" class="lightbox-trigger">
+<figcaption>画面: 学校名が見出しになりました</figcaption>
+</figure>
+</div>
+</div>
+<div class="step">
+<div class="step-number">4</div>
+<div class="step-content">
+<h3 style="margin-top:0">保存する</h3>
+<p>画面の下のボタンで保存すると、公開ページに出ます。</p>
+</div>
+</div>
+<p>何も入れていない行は、保存すると消えます。</p>
+</section>
+
+<section id="s2">
+<h2>行の各部分</h2>
+<figure class="screenshot">
+<img src="images/screenshots/repeater-04-closed.png" alt="保存したあとの行は閉じています。番号は下の表と対応しています" class="lightbox-trigger">
+<figcaption>画面: 保存したあとの行は閉じています。番号は下の表と対応しています</figcaption>
+</figure>
+<table>
+<thead><tr><th style="white-space:nowrap">番号</th><th style="white-space:nowrap">場所</th><th style="white-space:nowrap">内容</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>つかむ印</td><td>ここを押したまま上下に動かすと、順番が変わります</td></tr>
+<tr><td>2</td><td>見出し</td><td>押すと、行が開いたり閉じたりします</td></tr>
+<tr><td>3</td><td>削除</td><td>その行を消します</td></tr>
+<tr><td>4</td><td>追加のリンク</td><td>いちばん下に新しい行を足します</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="s3">
+<h2>並べ替える</h2>
+<p>行の左の点の印を押したまま、上下に動かします。公開ページにも、この順番で出ます。経歴は新しい順、または古い順にそろえると読みやすくなります。</p>
+<figure class="screenshot">
+<img src="images/screenshots/repeater-05-drag.png" alt="2 件目を上に動かしているところ" class="lightbox-trigger">
+<figcaption>画面: 2 件目を上に動かしているところ</figcaption>
+</figure>
+</section>
+
+<section id="s4">
+<h2>行を消す</h2>
+<p>行の右の「削除」を押すと、その場で画面から消えます。確認は出ません。</p>
+<div class="callout callout-tip">
+<div class="callout-title">間違えて消したとき</div>
+<p>保存するまでは、まだ消えていません。保存せずに画面を読み込み直すと、元に戻ります。</p>
+</div>
+</section>
+
+<section id="s5">
+<h2>日付を入れる</h2>
+<p>日付の欄は、カレンダーの印を押して選ぶか、数字を直接入れます。年と月しか分からないときは、日を 1 日にするか、空けておきます。</p>
+<div class="callout callout-note">
+<div class="callout-title">日付の順番</div>
+<p>論文と取材の「更新日」が発行日・掲載日より前、講演の「終了日」が開催日より前になっていると、保存したときに警告が出ます。入力した値は残ります。</p>
+</div>
+</section>
+
+<section id="image">
+<h2>画像を選ぶ</h2>
+<p>書籍の表紙や論文のサムネイルなど、行の中にも画像の欄があります。</p>
+<div class="step">
+<div class="step-number">1</div>
+<div class="step-content">
+<h3 style="margin-top:0">「画像を選択」か「選択」を押す</h3>
+<p>点線の四角を押しても同じです。</p>
+</div>
+</div>
+<div class="step">
+<div class="step-number">2</div>
+<div class="step-content">
+<h3 style="margin-top:0">画像を選ぶ</h3>
+<p>メディアライブラリが開きます。すでにある画像を選ぶか、「ファイルをアップロード」から新しく入れます。</p>
+<figure class="screenshot">
+<img src="images/screenshots/media-04-modal.png" alt="画像を選んで「選択」を押します" class="lightbox-trigger">
+<figcaption>画面: 画像を選んで「選択」を押します</figcaption>
+</figure>
+</div>
+</div>
+<div class="step">
+<div class="step-number">3</div>
+<div class="step-content">
+<h3 style="margin-top:0">確かめる</h3>
+<p>選んだ画像が欄に出ます。外すときは「解除」を押します。画像そのものは、メディアライブラリに残ります。</p>
+</div>
+</div>
+</section>
+
+<section id="s7">
+<h2>この欄が使われている場所</h2>
+<table>
+<thead><tr><th style="white-space:nowrap">タブ</th><th style="white-space:nowrap">欄</th></tr></thead>
+<tbody>
+<tr><td>連絡先・SNS</td><td>SNS・外部プロフィール URL、動画配信チャンネル</td></tr>
+<tr><td>経歴・所属</td><td>現職・所属組織、以前の経歴、学歴、資格・認定、受賞・表彰</td></tr>
+<tr><td>専門性・知識</td><td>専門分野、対応言語、スキル</td></tr>
+<tr><td>著作・論文・特許</td><td>書籍、学術論文、特許、商標登録、取材・執筆・監修、講演・セミナー</td></tr>
+</tbody>
+</table>
+<p>「カスタムブロック」のタブだけは操作が少し違います。<a href="custom-blocks.html">カスタムブロック</a>を見てください。</p>
+</section>
+
+        <nav class="page-nav">
+            <a href="profile.html" class="prev">編集画面の見かた</a>
+            <a href="tab-basic.html" class="next">基本情報</a>
+        </nav>
+
+        <footer class="manual-footer">
+            <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛 (Tsuyoshi Kashiwazaki)</a></p>
+            <p>プラグイン: Kashiwazaki SEO ProfilePage Maker v1.0.2</p>
+        </footer>
+    </main>
+
+    <div class="lightbox"></div>
+    <script src="js/manual.js?v=1"></script>
+</body>
+</html>

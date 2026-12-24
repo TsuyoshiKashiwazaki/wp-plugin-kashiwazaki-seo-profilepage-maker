@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>更新・停止・削除 - ProfilePage Maker マニュアル</title>
+    <link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+    <button class="hamburger-btn" aria-label="メニューを開く">&#9776;</button>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2 style="color:#fff;">ProfilePage Maker</h2>
+            <span class="version">v1.0.2</span>
+            <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
+        </div>
+        <ul>
+            <li><a href="index.html">概要</a></li>
+            <li><a href="setup.html">インストール・初期設定</a></li>
+            <li><a href="quickstart.html">最初のプロフィールを作る</a></li>
+            <li class="section-label">管理画面</li>
+            <li><a href="profile-list.html">プロフィール一覧</a></li>
+            <li><a href="profile.html">編集画面の見かた</a></li>
+            <li><a href="repeater.html">行を増やす欄と画像の使い方</a></li>
+            <li class="section-label">入力するタブ</li>
+            <li><a href="tab-basic.html">基本情報</a></li>
+            <li><a href="tab-identity.html">個人情報</a></li>
+            <li><a href="tab-contact.html">連絡先・SNS</a></li>
+            <li><a href="tab-career.html">経歴・所属</a></li>
+            <li><a href="tab-expertise.html">専門性・知識</a></li>
+            <li><a href="tab-works.html">著作・論文・特許</a></li>
+            <li><a href="custom-blocks.html">カスタムブロック</a></li>
+            <li><a href="tab-inquiry.html">お問い合わせ</a></li>
+            <li><a href="tab-media.html">画像・メディア</a></li>
+            <li class="section-label">公開と表示</li>
+            <li><a href="public-page.html">公開ページの見え方</a></li>
+            <li><a href="shortcode.html">ショートコードで埋め込む</a></li>
+            <li><a href="url-settings.html">URL の設定</a></li>
+            <li><a href="structured-data.html">構造化データ (JSON-LD)</a></li>
+            <li class="section-label">設定と管理</li>
+            <li><a href="settings.html">設定の画面（全項目）</a></li>
+            <li><a href="usage-screen.html">「使い方」の画面</a></li>
+            <li><a href="update-uninstall.html">更新・停止・削除</a></li>
+            <li class="section-label">困ったとき</li>
+            <li><a href="examples.html">目的別の使い方</a></li>
+            <li><a href="faq.html">よくある質問</a></li>
+            <li><a href="troubleshooting.html">トラブルシューティング</a></li>
+            <li><a href="glossary.html">用語集</a></li>
+        </ul>
+    </nav>
+
+    <main class="content">
+        <h1>更新・停止・削除</h1>
+        <p class="lead">新しい版への更新・一時的な停止・削除のしかたと、そのときに入力したデータがどうなるかを説明します。</p>
+<figure class="infographic">
+<img src="images/infographics/uninstall-three.png" alt="停止・削除と、データが残るかどうか" class="lightbox-trigger">
+<figcaption>図: 停止・削除と、データが残るかどうか</figcaption>
+</figure>
+
+<section id="update">
+<h2>新しい版に更新する</h2>
+<div class="callout callout-warning">
+<div class="callout-title">古い版を削除しないでください</div>
+<p>1.0.1 以前は、プラグインを「削除」すると、入力したプロフィールが<strong>すべて消えます</strong>。更新するときは、削除せずに、新しい ZIP を上書きで入れてください。</p>
+</div>
+<div class="step">
+<div class="step-number">1</div>
+<div class="step-content">
+<h3 style="margin-top:0">控えを取る</h3>
+<p>念のため、データベースとファイルのバックアップを取ります。レンタルサーバーの自動バックアップでも構いません。</p>
+</div>
+</div>
+<div class="step">
+<div class="step-number">2</div>
+<div class="step-content">
+<h3 style="margin-top:0">新しい ZIP を選ぶ</h3>
+<p>「プラグイン」→「プラグインを追加」→「プラグインのアップロード」で、新しい版の ZIP を選び、「今すぐインストール」を押します。</p>
+<figure class="screenshot">
+<img src="images/screenshots/setup-02-upload.png" alt="はじめて入れるときと同じ画面です" class="lightbox-trigger">
+<figcaption>画面: はじめて入れるときと同じ画面です</figcaption>
+</figure>
+</div>
+</div>
+<div class="step">
+<div class="step-number">3</div>
+<div class="step-content">
+<h3 style="margin-top:0">版を見比べる</h3>
+<p>「プラグインはインストール済みです。」と、いまの版と新しい版の表が出ます。「アップロードしたもので現在のものを置き換える」を押します。</p>
+<figure class="screenshot">
+<img src="images/screenshots/update-01-compare.png" alt="左がいまの版、右が新しい版です" class="lightbox-trigger">
+<figcaption>画面: 左がいまの版、右が新しい版です</figcaption>
+</figure>
+</div>
+</div>
+<div class="step">
+<div class="step-number">4</div>
+<div class="step-content">
+<h3 style="margin-top:0">終わったことを確かめる</h3>
+<p>「プラグインの更新に成功しました。」と出れば完了です。有効のままなので、有効化し直す必要はありません。</p>
+<figure class="screenshot">
+<img src="images/screenshots/update-02-done.png" alt="更新が終わったところ" class="lightbox-trigger">
+<figcaption>画面: 更新が終わったところ</figcaption>
+</figure>
+</div>
+</div>
+<div class="step">
+<div class="step-number">5</div>
+<div class="step-content">
+<h3 style="margin-top:0">表示を確かめる</h3>
+<p>プロフィールの一覧と、公開ページを開いて、いつもどおり出ているかを見ます。</p>
+</div>
+</div>
+<h3 id="folder">版を見比べる表が出ないとき</h3>
+<p>表が出ずに、はじめて入れるときと同じように進んだ場合は、上書きになっていません。ZIP の中のフォルダーの名前が、いま入っているものと違うと起こります（GitHub の緑の「Code」ボタンから取った ZIP は、名前の後ろに <code>-main</code> が付きます）。</p>
+<div class="step">
+<div class="step-number">1</div>
+<div class="step-content">
+<h3 style="margin-top:0">新しく入ったほうは有効化しない</h3>
+<p>「プラグインを有効化」は押さずに、プラグインの一覧に戻ります。</p>
+</div>
+</div>
+<div class="step">
+<div class="step-number">2</div>
+<div class="step-content">
+<h3 style="margin-top:0">フォルダーの名前を直す</h3>
+<p>ZIP を手元で開き、フォルダーの名前を、いま入っているものと同じ <code>wp-plugin-kashiwazaki-seo-profilepage-maker</code> に直します。</p>
+</div>
+</div>
+<div class="step">
+<div class="step-number">3</div>
+<div class="step-content">
+<h3 style="margin-top:0">もう一度入れる</h3>
+<p>フォルダーごと ZIP にまとめ直して、上の手順で入れます。今度は、版を見比べる表が出ます。</p>
+</div>
+</div>
+<div class="step">
+<div class="step-number">4</div>
+<div class="step-content">
+<h3 style="margin-top:0">余ったほうを消す</h3>
+<p>更新が終わったら、一覧に残っている、有効化していないほうを削除します。先に、<a href="settings.html#uninstall">設定</a>の「プラグインを削除するとき」がオフになっているかを確かめてください。オンのまま消すと、プロフィールも消えます。</p>
+</div>
+</div>
+<h3>FTP で更新する</h3>
+<p>ZIP を開いて出てきたフォルダーの名前を、サーバーにあるものと同じ名前に直してから、上書きします。サーバーのフォルダーを先に消す必要はありません。</p>
+</section>
+
+<section id="s2">
+<h2>1.0.2 に更新すると変わること</h2>
+<table>
+<thead><tr><th>変わること</th><th style="white-space:nowrap">内容</th></tr></thead>
+<tbody>
+<tr><td>ページに出る項目が増えます</td><td>敬称・代名詞・ウェブサイト・以前の経歴の説明・本の概要・論文の要旨など、入力してあったのに出ていなかった項目が出ます</td></tr>
+<tr><td>アイキャッチ画像が顔写真になります</td><td>メインプロフィール画像が空のときだけです</td></tr>
+<tr><td>前のスラッグから転送します</td><td>1.0.1 以前に変えたスラッグも転送されます</td></tr>
+<tr><td>削除してもデータが残ります</td><td>設定で「消す」を選んだときだけ消えます</td></tr>
+</tbody>
+</table>
+<h3>変わらないこと</h3>
+<table>
+<thead><tr><th style="white-space:nowrap">項目</th><th style="white-space:nowrap">内容</th></tr></thead>
+<tbody>
+<tr><td>設定</td><td>それまでの設定が引き継がれます</td></tr>
+<tr><td>パンくず・名前を重ねて出さない設定</td><td>新しく追加・変更した設定ですが、前と同じ見え方のまま始まります</td></tr>
+<tr><td>URL</td><td>変わりません</td></tr>
+</tbody>
+</table>
+<div class="callout callout-tip">
+<div class="callout-title">更新したら見ておくところ</div>
+<p>前に入力したまま忘れていた項目が、ページに出ることがあります。公開ページを一度開いて、出したくない内容が無いかを確かめてください。</p>
+</div>
+</section>
+
+<section id="s3">
+<h2>一時的に止める</h2>
+<p>プラグインの一覧で「無効化」を押すと止まります。プロフィールのページは開けなくなり、貼ったショートコードは記号のまま表示されます。データは残っているので、もう一度「有効化」すると元に戻ります。</p>
+</section>
+
+<section id="s4">
+<h2>削除する</h2>
+<div class="step">
+<div class="step-number">1</div>
+<div class="step-content">
+<h3 style="margin-top:0">残すか消すかを決める</h3>
+<p><a href="settings.html#uninstall">設定</a>の「プラグインを削除するとき」を確かめます。はじめの状態はオフ（残す）です。</p>
+<figure class="screenshot">
+<img src="images/screenshots/settings-07-uninstall.png" alt="オフのままなら、データは残ります" class="lightbox-trigger">
+<figcaption>画面: オフのままなら、データは残ります</figcaption>
+</figure>
+</div>
+</div>
+<div class="step">
+<div class="step-number">2</div>
+<div class="step-content">
+<h3 style="margin-top:0">「無効化」してから「削除」を押す</h3>
+<p>プラグインの一覧で操作します。</p>
+</div>
+</div>
+<div class="step">
+<div class="step-number">3</div>
+<div class="step-content">
+<h3 style="margin-top:0">確認に答える</h3>
+<p>WordPress が確認を出します。「OK」を押すと、プラグインが消えます。</p>
+<figure class="screenshot">
+<img src="images/screenshots/update-03-delete-confirm.png" alt="削除の前の確認" class="lightbox-trigger">
+<figcaption>画面: 削除の前の確認</figcaption>
+</figure>
+</div>
+</div>
+<div class="callout callout-note">
+<div class="callout-title">確認の文に「データを削除」と出ますが</div>
+<p>この文は WordPress が出しているもので、設定がオフでも同じ文が出ます。設定がオフなら、プロフィールと設定は残ります。</p>
+</div>
+<table>
+<thead><tr><th style="white-space:nowrap">設定</th><th>削除したあと</th><th>もう一度入れると</th></tr></thead>
+<tbody>
+<tr><td>オフ（はじめの状態）</td><td>プロフィールと設定が残ります</td><td>前のまま使えます</td></tr>
+<tr><td>オン</td><td>プロフィールと設定が消えます</td><td>はじめから作り直します</td></tr>
+</tbody>
+</table>
+<p>どちらの場合も、メディアライブラリの画像は消えません。</p>
+</section>
+
+<section id="s5">
+<h2>別のサイトへ移すとき</h2>
+<p>サイトを丸ごと移す場合は、プロフィールも設定もいっしょに移ります。移したあとに、プロフィールの公開ページが開けるかを確かめてください。開けないときは、<a href="troubleshooting.html#notfound">トラブルシューティング</a>を見てください。</p>
+</section>
+
+        <nav class="page-nav">
+            <a href="usage-screen.html" class="prev">「使い方」の画面</a>
+            <a href="examples.html" class="next">目的別の使い方</a>
+        </nav>
+
+        <footer class="manual-footer">
+            <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛 (Tsuyoshi Kashiwazaki)</a></p>
+            <p>プラグイン: Kashiwazaki SEO ProfilePage Maker v1.0.2</p>
+        </footer>
+    </main>
+
+    <div class="lightbox"></div>
+    <script src="js/manual.js?v=1"></script>
+</body>
+</html>

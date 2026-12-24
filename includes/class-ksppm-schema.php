@@ -11,14 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 class KSPPM_Schema {
 
 	public static function init() {
-		// option 未保存時のデフォルトを適用 (F1 修正の副作用: 空 option で全機能 off になる問題への対処)
-		$defaults = array(
-			'enable_jsonld'     => 1,
-			'enable_breadcrumb' => 1,
-			'enable_speakable'  => 1,
-			'jsonld_position'   => 'head',
-		);
-		$settings = wp_parse_args( get_option( KSPPM_OPTION_KEY, array() ), $defaults );
+		$settings = self::get_settings();
 		// F1: enable_jsonld トグル尊重 + jsonld_position で wp_head / wp_footer 切替
 		if ( ! empty( $settings['enable_jsonld'] ) ) {
 			$hook = ( isset( $settings['jsonld_position'] ) && $settings['jsonld_position'] === 'footer' ) ? 'wp_footer' : 'wp_head';
@@ -37,11 +30,27 @@ class KSPPM_Schema {
 	}
 
 	/**
+	 * 構造化データの設定。保存されていない項目は初期値で補う。
+	 * パンくずは、ほかのプラグインやテーマが出していることが多く、同じページに 2 つ出てしまうため、初期値はオフ。
+	 *
+	 * @return array
+	 */
+	public static function get_settings() {
+		return wp_parse_args( get_option( KSPPM_OPTION_KEY, array() ), array(
+			'enable_jsonld'     => 1,
+			'enable_breadcrumb' => 0,
+			'enable_speakable'  => 1,
+			'jsonld_position'   => 'head',
+		) );
+	}
+
+	/**
 	 * T6: REST API 経由の meta 更新時の JSON-LD cache flush trigger
 	 * KSPPM_META_PREFIX prefix の meta_key かつ post_type が KSPPM_CPT なら該当 post の cache を flush
 	 */
 	public static function maybe_flush_on_meta_update( $meta_id, $post_id, $meta_key, $meta_value ) {
-		if ( strpos( $meta_key, KSPPM_META_PREFIX ) !== 0 ) return;
+		// _thumbnail_id: 顔写真が空のときはアイキャッチ画像が構造化データの画像になる
+		if ( strpos( $meta_key, KSPPM_META_PREFIX ) !== 0 && $meta_key !== '_thumbnail_id' ) return;
 		$post = get_post( $post_id );
 		if ( ! $post || $post->post_type !== KSPPM_CPT ) return;
 		self::flush_cache( $post_id );
@@ -94,8 +103,7 @@ class KSPPM_Schema {
 		);
 
 		// name
-		$name = $data['full_name'] !== '' ? $data['full_name'] : trim( ( $data['family_name'] ?? '' ) . ' ' . ( $data['given_name'] ?? '' ) );
-		if ( $name === '' ) $name = get_the_title( $post_id );
+		$name = KSPPM_Meta::get_display_name( $post_id, $data );
 		$person['name'] = $name;
 
 		if ( ! empty( $data['family_name'] ) ) $person['familyName'] = $data['family_name'];
@@ -114,8 +122,9 @@ class KSPPM_Schema {
 		if ( ! empty( $data['pronouns'] ) )         $person['pronouns'] = $data['pronouns'];
 
 		// image
-		if ( ! empty( $data['main_image'] ) ) {
-			$image_url = wp_get_attachment_url( $data['main_image'] );
+		$portrait_id = KSPPM_Meta::get_portrait_id( $post_id, $data );
+		if ( $portrait_id ) {
+			$image_url = wp_get_attachment_url( $portrait_id );
 			if ( $image_url ) $person['image'] = $image_url;
 		}
 		$person['url'] = $url;
@@ -154,12 +163,16 @@ class KSPPM_Schema {
 		foreach ( $data['same_as'] ?? array() as $row ) {
 			if ( ! empty( $row['url'] ) ) $same_as[] = $row['url'];
 		}
+		// 本人のウェブサイトも sameAs に入れる (url はこのプロフィールページ自身の URL)
+		if ( ! empty( $data['url'] ) && ! in_array( $data['url'], $same_as, true ) ) $same_as[] = $data['url'];
 		if ( $same_as ) $person['sameAs'] = $same_as;
 
-		// worksFor
+		// worksFor は今の勤め先なので、在任終了の日が過ぎたものは入れない (終了日の当日までは入れる)
 		$works_for = array();
+		$today     = current_time( 'Y-m-d' );
 		foreach ( $data['works_for'] ?? array() as $row ) {
 			if ( empty( $row['name'] ) ) continue;
+			if ( ! empty( $row['end_date'] ) && (string) $row['end_date'] < $today ) continue;
 			$org = array( '@type' => 'Organization', 'name' => $row['name'] );
 			if ( ! empty( $row['url'] ) ) $org['url'] = $row['url'];
 			$works_for[] = $org;
@@ -292,13 +305,7 @@ class KSPPM_Schema {
 		// Person を最終フィルタ
 		$person = apply_filters( 'ksppm/person', $person, $post_id, $data );
 
-		// option 未保存時のデフォルト適用 (init と同じ defaults)
-		$settings = wp_parse_args( get_option( KSPPM_OPTION_KEY, array() ), array(
-			'enable_jsonld'     => 1,
-			'enable_breadcrumb' => 1,
-			'enable_speakable'  => 1,
-			'jsonld_position'   => 'head',
-		) );
+		$settings = self::get_settings();
 
 		// ProfilePage を組み立て (F11: 未使用の $post = get_post を削除)
 		$profile_page = array(

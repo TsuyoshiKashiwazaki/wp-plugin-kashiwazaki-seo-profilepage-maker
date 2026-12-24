@@ -1,6 +1,6 @@
 <?php
 /**
- * (v0.0.21-beta): page 7 (柏崎さん固定ページ) と同等のセクション順序を再現するテンプレ
+ * 並び順「動画・趣味を先に」(設定の値 page7_like) のテンプレート
  *
  * 実装方針: default テンプレ (profile-content.php) を include して出力を取得し、
  *   .ksppm-profile 直下の <section id="ksppm-*"> 要素を並び替えてから echo する。
@@ -17,7 +17,7 @@ ob_start();
 include KSPPM_PLUGIN_DIR . 'templates/profile-content.php';
 $html = ob_get_clean();
 
-// page 7 順序
+// セクションの並び順
 $ksppm_p7_order = array(
 	'ksppm-bio',
 	'ksppm-info',
@@ -26,8 +26,7 @@ $ksppm_p7_order = array(
 	'ksppm-career',         // works_for (現職・所属)
 	'ksppm-past',           // past_career (以前の経歴)
 	'ksppm-hobbies',
-	'ksppm-tools',          // 無料システムツール
-	'ksppm-partner-tools',  // 監修・共同開発ツール
+	'ksppm-blocks',         // カスタムブロック (すべて。編集画面で並んでいる順)
 	'ksppm-trademarks',
 	'ksppm-articles',       // 学術論文
 	'ksppm-books',
@@ -37,7 +36,7 @@ $ksppm_p7_order = array(
 	'ksppm-cred',           // 資格・認定
 	'ksppm-awards',         // 受賞・表彰
 	'ksppm-expertise',      // 専門性 (知識/言語/スキル)
-	'ksppm-patents',        // 特許 (最後 — page 7 では中盤だが、誤抽出ツールが残る可能性で末尾安全)
+	'ksppm-patents',        // 特許
 	'ksppm-contact',
 );
 
@@ -90,10 +89,20 @@ if ( $html !== '' && class_exists( 'DOMDocument' ) ) {
 					? $ksppm_profile_q->item( 0 )
 					: $ksppm_first_section->parentNode;
 				if ( $ksppm_parent instanceof DOMNode ) {
-					// 並び順: page 7 order に従い、未登録 id は末尾に追加 (未来の追加 section 安全網)
+					// 並び順: $ksppm_p7_order に従い、未登録 id は末尾に追加 (未来の追加 section 安全網)
 					$ksppm_used    = array();
 					$ksppm_ordered = array();
 					foreach ( $ksppm_p7_order as $id ) {
+						if ( 'ksppm-blocks' === $id ) {
+							// カスタムブロックの id はブロックごとに違うので、class で見分けてまとめて置く
+							foreach ( $ksppm_section_nodes as $block_id => $node ) {
+								if ( strpos( ' ' . $node->getAttribute( 'class' ) . ' ', ' ksppm-section-block ' ) !== false ) {
+									$ksppm_ordered[]          = $node;
+									$ksppm_used[ $block_id ] = true;
+								}
+							}
+							continue;
+						}
 						if ( isset( $ksppm_section_nodes[ $id ] ) ) {
 							$ksppm_ordered[]    = $ksppm_section_nodes[ $id ];
 							$ksppm_used[ $id ]  = true;

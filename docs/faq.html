@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>よくある質問 - ProfilePage Maker マニュアル</title>
+    <link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+    <button class="hamburger-btn" aria-label="メニューを開く">&#9776;</button>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2 style="color:#fff;">ProfilePage Maker</h2>
+            <span class="version">v1.0.2</span>
+            <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
+        </div>
+        <ul>
+            <li><a href="index.html">概要</a></li>
+            <li><a href="setup.html">インストール・初期設定</a></li>
+            <li><a href="quickstart.html">最初のプロフィールを作る</a></li>
+            <li class="section-label">管理画面</li>
+            <li><a href="profile-list.html">プロフィール一覧</a></li>
+            <li><a href="profile.html">編集画面の見かた</a></li>
+            <li><a href="repeater.html">行を増やす欄と画像の使い方</a></li>
+            <li class="section-label">入力するタブ</li>
+            <li><a href="tab-basic.html">基本情報</a></li>
+            <li><a href="tab-identity.html">個人情報</a></li>
+            <li><a href="tab-contact.html">連絡先・SNS</a></li>
+            <li><a href="tab-career.html">経歴・所属</a></li>
+            <li><a href="tab-expertise.html">専門性・知識</a></li>
+            <li><a href="tab-works.html">著作・論文・特許</a></li>
+            <li><a href="custom-blocks.html">カスタムブロック</a></li>
+            <li><a href="tab-inquiry.html">お問い合わせ</a></li>
+            <li><a href="tab-media.html">画像・メディア</a></li>
+            <li class="section-label">公開と表示</li>
+            <li><a href="public-page.html">公開ページの見え方</a></li>
+            <li><a href="shortcode.html">ショートコードで埋め込む</a></li>
+            <li><a href="url-settings.html">URL の設定</a></li>
+            <li><a href="structured-data.html">構造化データ (JSON-LD)</a></li>
+            <li class="section-label">設定と管理</li>
+            <li><a href="settings.html">設定の画面（全項目）</a></li>
+            <li><a href="usage-screen.html">「使い方」の画面</a></li>
+            <li><a href="update-uninstall.html">更新・停止・削除</a></li>
+            <li class="section-label">困ったとき</li>
+            <li><a href="examples.html">目的別の使い方</a></li>
+            <li><a href="faq.html">よくある質問</a></li>
+            <li><a href="troubleshooting.html">トラブルシューティング</a></li>
+            <li><a href="glossary.html">用語集</a></li>
+        </ul>
+    </nav>
+
+    <main class="content">
+        <h1>よくある質問</h1>
+        <p class="lead">よくある質問と、短い答えです。くわしい説明のあるページへのリンクも付けています。</p>
+<figure class="infographic">
+<img src="images/infographics/faq-fields.png" alt="質問の分野" class="lightbox-trigger">
+<figcaption>図: 質問の分野</figcaption>
+</figure>
+
+<section id="s1">
+<h2>作る・入力する</h2>
+<h3>何人分でも作れますか</h3>
+<p>はい。人数の上限はありません。1 人ずつ、別の URL で公開されます。</p>
+<h3>全部の項目を入れないといけませんか</h3>
+<p>いいえ。必ず入れるのは、いちばん上の氏名だけです。入れていない項目は、見出しごと出ません。</p>
+<h3>完成度の点数が低いと、よくないですか</h3>
+<p>いいえ。入力のもれを見つけるための目安です。Google の評価ではありません。<a href="profile.html#score">点数の決まり方</a>を見てください。</p>
+<h3>会社や商品のページにも使えますか</h3>
+<p>このプラグインは、人のプロフィールのためのものです。構造化データも「人」として出るので、会社や商品のページには使わないでください。</p>
+<h3>来歴に、ほかのプラグインのショートコードを書けますか</h3>
+<p>はい。公開ページで動きます。</p>
+<h3>入力した内容を、別のプロフィールに写せますか</h3>
+<p>写す機能はありません。似たプロフィールを作るときは、必要な所をコピーして貼り付けてください。</p>
+</section>
+
+<section id="s2">
+<h2>公開する・見せる</h2>
+<h3>公開する前に、ほかの人に見てもらえますか</h3>
+<p>はい。状態を「下書き」か「レビュー待ち」にして保存すると、編集できる人は「表示」のボタンで見られます。</p>
+<h3>メールアドレスや生年月日を、入れても見せないことはできますか</h3>
+<p>はい。「公開する」のスイッチがオフのものは、ページにも構造化データにも出ません。はじめはすべてオフです。</p>
+<h3>ページの色や文字を変えられますか</h3>
+<p>設定に、色や文字を選ぶ項目はありません。文字の形やページの幅は、テーマに合わせて変わります。くわしい方は、テーマの「追加 CSS」で変えられます。</p>
+<h3>記事の中にも出せますか</h3>
+<p>はい。<a href="shortcode.html">ショートコード</a>を貼ります。</p>
+<h3>名前が 2 回出ます</h3>
+<p>設定の「テーマが出すページの題名と同じ名前は、重ねて出さない」をオンにしてください。</p>
+</section>
+
+<section id="s3">
+<h2>URL</h2>
+<h3>URL はあとから変えられますか</h3>
+<p>はい。公開中に変えたときは、前の URL を開いた人が、新しい URL へ転送されます。</p>
+<h3>日本語の URL にできますか</h3>
+<p>はい。スラッグに日本語を使えます。ただし、貼り付けたときに長い記号になることがあるので、半角の英数字をおすすめします。</p>
+<h3>/profile/ を /member/ に変えられますか</h3>
+<p>はい。設定で <code>member</code> を足し、それぞれのプロフィールで選び直します。<a href="url-settings.html">URL の設定</a>を見てください。</p>
+</section>
+
+<section id="s4">
+<h2>構造化データ・検索</h2>
+<h3>検索結果に、いつ反映されますか</h3>
+<p>検索エンジンがページを読みに来たあとです。時期は決まっておらず、必ず特別な表示になるわけでもありません。</p>
+<h3>正しく出ているか、どう確かめますか</h3>
+<p>編集画面の「Rich Results Test」を押すと、Google の検査ページが開きます。<a href="structured-data.html">確かめ方</a>を見てください。</p>
+<h3>ほかの SEO プラグインといっしょに使えますか</h3>
+<p>はい。ただし、パンくずのデータが 2 つにならないように、こちらの設定はオフのままにしてください。</p>
+<h3>構造化データだけを止められますか</h3>
+<p>はい。設定の「JSON-LD を出力する」をオフにします。ページはそのまま出ます。</p>
+</section>
+
+<section id="s5">
+<h2>更新・削除</h2>
+<h3>更新すると、入力した内容は消えますか</h3>
+<p>いいえ。上書きで更新すれば残ります。1.0.1 以前を<strong>削除してから</strong>入れ直すと消えるので、必ず<a href="update-uninstall.html#update">上書き</a>してください。</p>
+<h3>プラグインを削除すると、内容は消えますか</h3>
+<p>1.0.2 からは残ります。設定で「消す」をオンにしたときだけ消えます。</p>
+<h3>削除したプロフィールを元に戻せますか</h3>
+<p>いいえ。一覧の「削除」は、ゴミ箱に入らずにすぐ消えます。サイトのバックアップがあれば、そこから戻せます。</p>
+</section>
+
+        <nav class="page-nav">
+            <a href="examples.html" class="prev">目的別の使い方</a>
+            <a href="troubleshooting.html" class="next">トラブルシューティング</a>
+        </nav>
+
+        <footer class="manual-footer">
+            <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛 (Tsuyoshi Kashiwazaki)</a></p>
+            <p>プラグイン: Kashiwazaki SEO ProfilePage Maker v1.0.2</p>
+        </footer>
+    </main>
+
+    <div class="lightbox"></div>
+    <script src="js/manual.js?v=1"></script>
+</body>
+</html>

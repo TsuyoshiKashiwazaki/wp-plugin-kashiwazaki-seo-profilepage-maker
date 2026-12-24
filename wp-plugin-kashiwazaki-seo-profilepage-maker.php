@@ -3,7 +3,7 @@
  * Plugin Name: Kashiwazaki SEO ProfilePage Maker
  * Plugin URI: https://www.tsuyoshikashiwazaki.jp
  * Description: schema.org ProfilePage / Person 構造化データを完備した SEO・E-E-A-T 強化型プロフィールページ生成プラグイン。人物の知的資産 (著作・特許・論文・取材・登壇) を機械可読化し、Google Knowledge Graph と AI 検索の双方から認知される Authority Page を作成します。
- * Version: 1.0.1
+ * Version: 1.0.2
  * Author: 柏崎剛 (Tsuyoshi Kashiwazaki)
  * Author URI: https://www.tsuyoshikashiwazaki.jp/profile/
  * License: GPL-2.0-or-later
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'KSPPM_VERSION', '1.0.1' );
+define( 'KSPPM_VERSION', '1.0.2' );
 define( 'KSPPM_PLUGIN_FILE', __FILE__ );
 define( 'KSPPM_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'KSPPM_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -86,16 +86,18 @@ register_activation_hook( __FILE__, function () {
 	require_once KSPPM_PLUGIN_DIR . 'includes/class-ksppm-fields.php';
 	require_once KSPPM_PLUGIN_DIR . 'includes/class-ksppm-cpt.php';
 	KSPPM_CPT::register_cpt();
+	KSPPM_CPT::add_root_rewrite(); // URL 規則も登録してから書き込む (登録前に書き込むとプロフィールが 404 になる)
 	flush_rewrite_rules();
 
 	// F9: sensitive_default / address_visibility は未実装機能のため削除
 	$defaults = array(
 		'enable_jsonld'       => 1,
-		'enable_breadcrumb'   => 1,
+		'enable_breadcrumb'   => 0,        // ほかのプラグインやテーマのパンくずと重ならないよう、使う人だけオンにする
 		'enable_speakable'    => 1,
 		'main_profile_post'   => 0,
 		'jsonld_position'     => 'head',
 		'post_type_behavior'  => 'custom', // custom | post | page (デフォルト custom = プラグイン独自 CPT)
+		'hide_duplicate_name' => 1,        // 新しく入れたサイトだけオンで始める (すでに使っているサイトの見た目は変えない)
 	);
 	if ( false === get_option( KSPPM_OPTION_KEY ) ) {
 		add_option( KSPPM_OPTION_KEY, $defaults );
@@ -106,7 +108,9 @@ register_activation_hook( __FILE__, function () {
 } );
 
 register_deactivation_hook( __FILE__, function () {
-	flush_rewrite_rules();
+	// この時点ではプロフィール用の規則がまだ登録されているので、flush_rewrite_rules() では規則が残る。
+	// 保存済みの規則を消しておけば、次の表示で WordPress がこのプラグイン抜きの規則を作り直す。
+	delete_option( 'rewrite_rules' );
 } );
 
 add_filter( 'plugin_action_links_' . KSPPM_PLUGIN_BASENAME, function ( $links ) {
@@ -123,27 +127,13 @@ add_filter( 'plugin_action_links_' . KSPPM_PLUGIN_BASENAME, function ( $links ) 
  * F8: テンプレートタグ (テーマから呼び出し可能、設定画面で案内されている関数)
  *
  * @param int   $post_id プロフィール投稿 ID (0 なら設定のメイン or 最新)
- * @param array $args    {section, layout, show_toc}
+ * @param array $args    {section, layout}
  * @return string HTML 出力
  */
 if ( ! function_exists( 'ksppm_render_profile' ) ) {
 	function ksppm_render_profile( $post_id = 0, $args = array() ) {
 		if ( ! $post_id ) {
-			$settings = get_option( KSPPM_OPTION_KEY, array() );
-			$post_id  = isset( $settings['main_profile_post'] ) ? absint( $settings['main_profile_post'] ) : 0;
-		}
-		if ( ! $post_id ) {
-			$q = new WP_Query( array(
-				'post_type'      => KSPPM_CPT,
-				'posts_per_page' => 1,
-				'orderby'        => 'date',
-				'order'          => 'DESC',
-				'fields'         => 'ids',
-				'no_found_rows'  => true,
-			) );
-			if ( ! empty( $q->posts ) ) {
-				$post_id = $q->posts[0];
-			}
+			$post_id = KSPPM_Shortcode::main_profile_id();
 		}
 		if ( ! $post_id ) {
 			return '';

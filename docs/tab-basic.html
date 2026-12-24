@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>基本情報 - ProfilePage Maker マニュアル</title>
+    <link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+    <button class="hamburger-btn" aria-label="メニューを開く">&#9776;</button>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2 style="color:#fff;">ProfilePage Maker</h2>
+            <span class="version">v1.0.2</span>
+            <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
+        </div>
+        <ul>
+            <li><a href="index.html">概要</a></li>
+            <li><a href="setup.html">インストール・初期設定</a></li>
+            <li><a href="quickstart.html">最初のプロフィールを作る</a></li>
+            <li class="section-label">管理画面</li>
+            <li><a href="profile-list.html">プロフィール一覧</a></li>
+            <li><a href="profile.html">編集画面の見かた</a></li>
+            <li><a href="repeater.html">行を増やす欄と画像の使い方</a></li>
+            <li class="section-label">入力するタブ</li>
+            <li><a href="tab-basic.html">基本情報</a></li>
+            <li><a href="tab-identity.html">個人情報</a></li>
+            <li><a href="tab-contact.html">連絡先・SNS</a></li>
+            <li><a href="tab-career.html">経歴・所属</a></li>
+            <li><a href="tab-expertise.html">専門性・知識</a></li>
+            <li><a href="tab-works.html">著作・論文・特許</a></li>
+            <li><a href="custom-blocks.html">カスタムブロック</a></li>
+            <li><a href="tab-inquiry.html">お問い合わせ</a></li>
+            <li><a href="tab-media.html">画像・メディア</a></li>
+            <li class="section-label">公開と表示</li>
+            <li><a href="public-page.html">公開ページの見え方</a></li>
+            <li><a href="shortcode.html">ショートコードで埋め込む</a></li>
+            <li><a href="url-settings.html">URL の設定</a></li>
+            <li><a href="structured-data.html">構造化データ (JSON-LD)</a></li>
+            <li class="section-label">設定と管理</li>
+            <li><a href="settings.html">設定の画面（全項目）</a></li>
+            <li><a href="usage-screen.html">「使い方」の画面</a></li>
+            <li><a href="update-uninstall.html">更新・停止・削除</a></li>
+            <li class="section-label">困ったとき</li>
+            <li><a href="examples.html">目的別の使い方</a></li>
+            <li><a href="faq.html">よくある質問</a></li>
+            <li><a href="troubleshooting.html">トラブルシューティング</a></li>
+            <li><a href="glossary.html">用語集</a></li>
+        </ul>
+    </nav>
+
+    <main class="content">
+        <h1>基本情報</h1>
+        <p class="lead">氏名・ふりがな・肩書・自己紹介・来歴を入れるタブです。ページのいちばん目立つ所に出る内容なので、最初に入力します。</p>
+<figure class="infographic">
+<img src="images/infographics/basic-where.png" alt="基本情報に入れた内容が、ページのどこに出るか" class="lightbox-trigger">
+<figcaption>図: 基本情報に入れた内容が、ページのどこに出るか</figcaption>
+</figure>
+
+<section id="s1">
+<h2>このタブの全体</h2>
+<figure class="screenshot">
+<img src="images/screenshots/basic-01-all.png" alt="「基本情報」のタブ。12 の項目があります" class="lightbox-trigger">
+<figcaption>画面: 「基本情報」のタブ。12 の項目があります</figcaption>
+</figure>
+</section>
+
+<section id="s2">
+<h2>名前の項目</h2>
+<figure class="screenshot">
+<img src="images/screenshots/basic-02-names.png" alt="名前に関する 6 つの項目" class="lightbox-trigger">
+<figcaption>画面: 名前に関する 6 つの項目</figcaption>
+</figure>
+<table>
+<thead><tr><th style="white-space:nowrap">項目</th><th>入れる内容</th><th style="white-space:nowrap">例</th><th>ページのどこに出るか</th></tr></thead>
+<tbody>
+<tr><td>姓</td><td>名字だけ</td><td>山田</td><td>ページには出ません（構造化データに入ります）</td></tr>
+<tr><td>名</td><td>下の名前だけ</td><td>花子</td><td>ページには出ません（構造化データに入ります）</td></tr>
+<tr><td>氏名 (表示用)</td><td>ページに出したい名前</td><td>山田 花子</td><td>先頭と、「基本情報」の「氏名」</td></tr>
+<tr><td>ふりがな</td><td>ひらがなの読み</td><td>やまだ はなこ</td><td>先頭の名前の横と、「基本情報」の「ふりがな」</td></tr>
+<tr><td>ローマ字 (英字表記)</td><td>英字の名前</td><td>Hanako Yamada</td><td>先頭の名前の下</td></tr>
+<tr><td>ニックネーム</td><td>活動名・愛称</td><td>はなさん</td><td>「基本情報」の「ニックネーム」</td></tr>
+</tbody>
+</table>
+<h3>氏名 (表示用) とタイトルの違い</h3>
+<p>いちばん上の「タイトル」は、ページの題名と一覧に使う名前です。「氏名 (表示用)」は、本文の中に出す名前です。ふつうは同じ名前を入れます。「氏名 (表示用)」を空けておくと、姓と名をつなげた名前か、タイトルが使われます。</p>
+<div class="callout callout-note">
+<div class="callout-title">名前が 2 回出る・出ないとき</div>
+<p>テーマが出すページの題名と同じ名前は、重ねて出さない設定があります。<a href="settings.html#display">設定の画面</a>の「表示オプション」を見てください。</p>
+</div>
+</section>
+
+<section id="s3">
+<h2>敬称・肩書・自己紹介</h2>
+<figure class="screenshot">
+<img src="images/screenshots/basic-03-title-desc.png" alt="敬称・現職・自己紹介" class="lightbox-trigger">
+<figcaption>画面: 敬称・現職・自己紹介</figcaption>
+</figure>
+<table>
+<thead><tr><th style="white-space:nowrap">項目</th><th>入れる内容</th><th style="white-space:nowrap">例</th><th>ページのどこに出るか</th></tr></thead>
+<tbody>
+<tr><td>敬称 (前)</td><td>名前の前に付ける言葉</td><td>Dr.、教授</td><td>「基本情報」の「氏名」の前</td></tr>
+<tr><td>敬称 (後)</td><td>名前の後に付ける言葉</td><td>博士（栄養学）</td><td>「基本情報」の「氏名」の後</td></tr>
+<tr><td>現職 (肩書)</td><td>いまの肩書。1 行で</td><td>管理栄養士・料理研究家</td><td>先頭の名前の下と、「基本情報」の「現職」</td></tr>
+<tr><td>自己紹介 (短文)</td><td>どんな人かを 1〜3 行で</td><td>（下の例を見てください）</td><td>先頭の肩書の下</td></tr>
+</tbody>
+</table>
+<h3>自己紹介の書き方</h3>
+<p>「何をしてきた人で、いま何をしているか」を、はじめて読む人にも分かる言葉で書きます。検索エンジンや AI が人物を短くまとめるときにも読まれる所なので、数字や専門の名前を 1 つ入れると伝わりやすくなります。</p>
+<ul>
+<li>良い例: 病院と学校給食の現場で 20 年、献立づくりと食育にたずさわってきた管理栄養士です。家庭で続けられる減塩の料理を、講座と書籍で伝えています。</li>
+<li>直したい例: いろいろなことに取り組んでいます。よろしくお願いします。</li>
+</ul>
+<p>この欄は、文字だけを入れます。太字やリンクは使えません。使いたいときは、次の「来歴」に書いてください。</p>
+</section>
+
+<section id="s4">
+<h2>来歴 (長文・リッチ)</h2>
+<p>これまでの歩みを、文章でくわしく書く欄です。公開ページの「来歴」に出ます。</p>
+<figure class="screenshot">
+<img src="images/screenshots/basic-04-bio.png" alt="投稿の本文と同じように、太字・箇条書き・リンク・画像を使えます" class="lightbox-trigger">
+<figcaption>画面: 投稿の本文と同じように、太字・箇条書き・リンク・画像を使えます</figcaption>
+</figure>
+<table>
+<thead><tr><th>できること</th><th style="white-space:nowrap">操作</th></tr></thead>
+<tbody>
+<tr><td>見出しを付ける</td><td>「段落」と出ている所を押して、見出しを選びます</td></tr>
+<tr><td>太字・箇条書き・リンク</td><td>文字を選んで、上のボタンを押します</td></tr>
+<tr><td>写真を入れる</td><td>「メディアを追加」を押して選びます</td></tr>
+<tr><td>HTML で書く</td><td>右上の「コード」を押すと、HTML のまま書けます。「ビジュアル」で戻ります</td></tr>
+<tr><td>ショートコードを使う</td><td>ほかのプラグインのショートコードを書くと、公開ページで動きます</td></tr>
+</tbody>
+</table>
+<figure class="screenshot">
+<img src="images/screenshots/public-03-bio-info.png" alt="公開ページの「来歴」と「基本情報」" class="lightbox-trigger">
+<figcaption>画面: 公開ページの「来歴」と「基本情報」</figcaption>
+</figure>
+</section>
+
+<section id="s5">
+<h2>代名詞</h2>
+<figure class="screenshot">
+<img src="images/screenshots/basic-05-pronouns.png" alt="代名詞の欄" class="lightbox-trigger">
+<figcaption>画面: 代名詞の欄</figcaption>
+</figure>
+<p>英語圏のプロフィールでよく使われる、本人を指す言葉です（<code>he/him</code>、<code>she/her</code>、<code>they/them</code> など）。「基本情報」の「代名詞」に出ます。必要がなければ空けておきます。</p>
+</section>
+
+<section id="schema">
+<h2>構造化データでの名前</h2>
+<table>
+<thead><tr><th style="white-space:nowrap">項目</th><th>構造化データでの名前</th></tr></thead>
+<tbody>
+<tr><td>姓</td><td><code>familyName</code></td></tr>
+<tr><td>名</td><td><code>givenName</code></td></tr>
+<tr><td>氏名 (表示用)</td><td><code>name</code></td></tr>
+<tr><td>ローマ字 (英字表記)・ニックネーム</td><td><code>alternateName</code></td></tr>
+<tr><td>敬称 (前)</td><td><code>honorificPrefix</code></td></tr>
+<tr><td>敬称 (後)</td><td><code>honorificSuffix</code></td></tr>
+<tr><td>現職 (肩書)</td><td><code>jobTitle</code></td></tr>
+<tr><td>自己紹介 (短文)</td><td><code>description</code></td></tr>
+<tr><td>代名詞</td><td><code>pronouns</code></td></tr>
+</tbody>
+</table>
+<p>「ふりがな」と「来歴」は、ページには出ますが、構造化データには入りません。</p>
+</section>
+
+        <nav class="page-nav">
+            <a href="repeater.html" class="prev">行を増やす欄と画像の使い方</a>
+            <a href="tab-identity.html" class="next">個人情報</a>
+        </nav>
+
+        <footer class="manual-footer">
+            <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛 (Tsuyoshi Kashiwazaki)</a></p>
+            <p>プラグイン: Kashiwazaki SEO ProfilePage Maker v1.0.2</p>
+        </footer>
+    </main>
+
+    <div class="lightbox"></div>
+    <script src="js/manual.js?v=1"></script>
+</body>
+</html>

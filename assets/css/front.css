@@ -210,7 +210,19 @@
 	.ksppm-dl dt { font-size: 0.85rem; margin-top: 0.5rem; }
 	.ksppm-toc ul { grid-template-columns: 1fr; }
 	.ksppm-table { font-size: 0.85rem; }
+	.ksppm-table th,
+	.ksppm-table td { padding: 0.5rem 0.4rem; }
+	.ksppm-table th { min-width: 3.6em; }
+	.ksppm-table th:first-child { min-width: 6em; }
 }
+
+/* 名前の下に添える説明 (以前の経歴の説明・論文の要旨・特許の説明・本の概要) */
+.ksppm-note { margin: 0.3rem 0 0; font-size: 0.9em; line-height: 1.6; color: var(--profile-muted); }
+.ksppm-note summary { cursor: pointer; }
+.ksppm-note[open] summary { margin-bottom: 0.2rem; }
+.ksppm-book-card .ksppm-note { margin: 0.2rem 0; font-size: 0.85rem; }
+.ksppm-pdf-link { margin-left: 0.4em; font-size: 0.85em; }
+p.ksppm-kana { margin: 0 0 0.25rem; }
 
 /* 印刷用 (FRO-10) */
 @media print {

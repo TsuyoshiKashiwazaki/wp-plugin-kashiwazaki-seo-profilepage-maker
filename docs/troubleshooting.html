@@ -11,120 +11,301 @@
     <nav class="sidebar">
         <div class="sidebar-header">
             <h2 style="color:#fff;">ProfilePage Maker</h2>
-            <span class="version">v1.0.1</span>
+            <span class="version">v1.0.2</span>
             <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
         </div>
         <ul>
             <li><a href="index.html">概要</a></li>
             <li><a href="setup.html">インストール・初期設定</a></li>
-            <li><a href="profile.html">プロフィールの作成・編集</a></li>
+            <li><a href="quickstart.html">最初のプロフィールを作る</a></li>
+            <li class="section-label">管理画面</li>
+            <li><a href="profile-list.html">プロフィール一覧</a></li>
+            <li><a href="profile.html">編集画面の見かた</a></li>
+            <li><a href="repeater.html">行を増やす欄と画像の使い方</a></li>
+            <li class="section-label">入力するタブ</li>
+            <li><a href="tab-basic.html">基本情報</a></li>
+            <li><a href="tab-identity.html">個人情報</a></li>
+            <li><a href="tab-contact.html">連絡先・SNS</a></li>
+            <li><a href="tab-career.html">経歴・所属</a></li>
+            <li><a href="tab-expertise.html">専門性・知識</a></li>
+            <li><a href="tab-works.html">著作・論文・特許</a></li>
+            <li><a href="custom-blocks.html">カスタムブロック</a></li>
+            <li><a href="tab-inquiry.html">お問い合わせ</a></li>
+            <li><a href="tab-media.html">画像・メディア</a></li>
+            <li class="section-label">公開と表示</li>
+            <li><a href="public-page.html">公開ページの見え方</a></li>
+            <li><a href="shortcode.html">ショートコードで埋め込む</a></li>
+            <li><a href="url-settings.html">URL の設定</a></li>
             <li><a href="structured-data.html">構造化データ (JSON-LD)</a></li>
-            <li><a href="url-settings.html">設定（全オプション）</a></li>
-            <li><a href="custom-blocks.html">カスタムブロックとショートコード</a></li>
+            <li class="section-label">設定と管理</li>
+            <li><a href="settings.html">設定の画面（全項目）</a></li>
+            <li><a href="usage-screen.html">「使い方」の画面</a></li>
+            <li><a href="update-uninstall.html">更新・停止・削除</a></li>
+            <li class="section-label">困ったとき</li>
+            <li><a href="examples.html">目的別の使い方</a></li>
+            <li><a href="faq.html">よくある質問</a></li>
             <li><a href="troubleshooting.html">トラブルシューティング</a></li>
+            <li><a href="glossary.html">用語集</a></li>
         </ul>
     </nav>
 
     <main class="content">
         <h1>トラブルシューティング</h1>
-        <p class="lead">よくある問題とその解決方法をまとめています。</p>
+        <p class="lead">困っている症状から、原因と直し方を探せます。まず、下の図の順に確かめてください。多くの場合は、ここまでで直ります。</p>
+<figure class="infographic">
+<img src="images/infographics/trouble-flow.png" alt="はじめに確かめる 4 つのこと" class="lightbox-trigger">
+<figcaption>図: はじめに確かめる 4 つのこと</figcaption>
+</figure>
 
-        <section>
-            <h2>よくある問題と解決策</h2>
+<section id="s1">
+<h2>症状から探す</h2>
+<table>
+<thead><tr><th style="white-space:nowrap">症状</th><th>見るところ</th></tr></thead>
+<tbody>
+<tr><td>ページが見つからない（404）</td><td><a href="#notfound">プロフィールのページが開けない</a></td></tr>
+<tr><td>直したのに変わらない</td><td><a href="#cache">変更がページに出ない</a></td></tr>
+<tr><td>入れた項目が出ない</td><td><a href="#hidden">入力した項目がページに出ない</a></td></tr>
+<tr><td>名前や写真が 2 回出る</td><td><a href="#twice">名前や写真が 2 回出る</a></td></tr>
+<tr><td>貼った場所に何も出ない</td><td><a href="#shortcode">ショートコードで何も出ない</a></td></tr>
+<tr><td>構造化データが見つからない</td><td><a href="#jsonld">構造化データが出ない</a></td></tr>
+<tr><td>保存できない</td><td><a href="#save">保存できない・警告が出る</a></td></tr>
+<tr><td>画面やボタンが無い</td><td><a href="#menu">メニューや設定が見えない</a></td></tr>
+<tr><td>更新がうまくいかない</td><td><a href="#install">更新・インストールで困ったとき</a></td></tr>
+</tbody>
+</table>
+</section>
 
-            <h3>プロフィールページが 404 になる</h3>
-            <p><strong>原因:</strong> 有効化やプレフィックス変更後にリライトルールが再生成されていない。</p>
-            <div class="step">
-                <div class="step-number">1</div>
-                <div class="step-body">
-                    <p>WordPress 管理画面の「設定 → パーマリンク」を開き、そのまま「変更を保存」をクリックします。リライトルールが再生成され、プロフィール URL が有効になります。</p>
-                </div>
-            </div>
-            <div class="callout callout-tip">
-                <p>ルート URL 公開を使わない場合でも、各プロフィールは必ず <code>/profile/{スラッグ}/</code> など、いずれかのプレフィックス配下で公開されます。</p>
-            </div>
+<section id="notfound">
+<h2>プロフィールのページが開けない</h2>
+<table>
+<thead><tr><th style="white-space:nowrap">原因</th><th style="white-space:nowrap">直し方</th></tr></thead>
+<tbody>
+<tr><td>状態が「公開」になっていない</td><td>編集画面の右上で「公開」を選び、「更新して公開」を押します</td></tr>
+<tr><td>URL が違う</td><td>編集画面の「公開 URL:」に出ている URL を開きます</td></tr>
+<tr><td>下書きのあいだにスラッグを変えた</td><td>前の URL からは転送されません。新しい URL を使います</td></tr>
+<tr><td>WordPress の URL の決まりが古いまま</td><td>「設定」→「パーマリンク」を開き、何も変えずに「変更を保存」を押します</td></tr>
+</tbody>
+</table>
+<figure class="screenshot">
+<img src="images/screenshots/url-05-permalink.png" alt="「設定」→「パーマリンク」。いちばん下の「変更を保存」を押すだけです" class="lightbox-trigger">
+<figcaption>画面: 「設定」→「パーマリンク」。いちばん下の「変更を保存」を押すだけです</figcaption>
+</figure>
+</section>
 
-            <h3>構造化データ (JSON-LD) が出力されない</h3>
-            <p><strong>原因:</strong> JSON-LD 出力が無効になっている、またはキャッシュが残っている。</p>
-            <div class="step">
-                <div class="step-number">1</div>
-                <div class="step-body">
-                    <p>「設定」タブで「JSON-LD を出力する」が ON になっているか確認します。</p>
-                </div>
-            </div>
-            <div class="step">
-                <div class="step-number">2</div>
-                <div class="step-body">
-                    <p>プロフィールを再保存すると、その投稿の JSON-LD キャッシュが破棄され、最新の内容で再生成されます。</p>
-                </div>
-            </div>
+<section id="cache">
+<h2>変更がページに出ない</h2>
+<div class="step">
+<div class="step-number">1</div>
+<div class="step-content">
+<h3 style="margin-top:0">保存したか確かめる</h3>
+<p>編集画面の下に「保存済み」と出ているかを見ます。</p>
+<figure class="screenshot">
+<img src="images/screenshots/edit-09-sticky-saved.png" alt="保存が済んでいるとき" class="lightbox-trigger">
+<figcaption>画面: 保存が済んでいるとき</figcaption>
+</figure>
+</div>
+</div>
+<div class="step">
+<div class="step-number">2</div>
+<div class="step-content">
+<h3 style="margin-top:0">ブラウザを読み込み直す</h3>
+<p>Windows は Ctrl+F5、Mac は ⌘+Shift+R を押します。</p>
+</div>
+</div>
+<div class="step">
+<div class="step-number">3</div>
+<div class="step-content">
+<h3 style="margin-top:0">キャッシュを消す</h3>
+<p>キャッシュのプラグインや、サーバー・CDN のキャッシュを使っているときは、それぞれの画面で消します。</p>
+</div>
+</div>
+<p>構造化データは、プロフィールを保存し直すと、新しい内容で作り直されます。</p>
+</section>
 
-            <h3>head 出力がテーマやキャッシュ系プラグインと衝突する</h3>
-            <p><strong>原因:</strong> テーマやキャッシュ系プラグインが <code>wp_head</code> の出力に干渉している。</p>
-            <div class="step">
-                <div class="step-number">1</div>
-                <div class="step-body">
-                    <p>「設定」タブの「出力位置」を <code>footer</code> に変更すると、<code>&lt;/body&gt;</code> 直前に JSON-LD が出力されます。</p>
-                </div>
-            </div>
+<section id="hidden">
+<h2>入力した項目がページに出ない</h2>
+<table>
+<thead><tr><th>出ない項目</th><th>原因と直し方</th></tr></thead>
+<tbody>
+<tr><td>生年月日・出生地・国籍・性別・身長・体重</td><td>「公開する」のスイッチがオフです。<a href="tab-identity.html">個人情報</a>のタブでオンにします</td></tr>
+<tr><td>メール・電話</td><td>「公開する」のスイッチがオフです。<a href="tab-contact.html">連絡先・SNS</a>のタブでオンにします</td></tr>
+<tr><td>姓・名</td><td>ページには「氏名 (表示用)」が出ます。姓と名は構造化データに入ります</td></tr>
+<tr><td>SNS・動画</td><td>URL が空の行は出ません</td></tr>
+<tr><td>スキルが「専門性・知識」に無い</td><td>設定で「趣味・特技」にまとめています</td></tr>
+<tr><td>表の列</td><td>どの行にも入っていない列は出ません</td></tr>
+<tr><td>カスタムブロック</td><td>項目が 1 つも無いブロックは出ません</td></tr>
+</tbody>
+</table>
+</section>
 
-            <h3>使用中のプレフィックスが削除できない</h3>
-            <p><strong>原因:</strong> そのプレフィックスを使用しているプロフィールが存在する。</p>
-            <div class="step">
-                <div class="step-number">1</div>
-                <div class="step-body">
-                    <p>各プロフィールの編集画面で、別のプレフィックスに変更してから、設定画面でプレフィックスを削除してください。</p>
-                </div>
-            </div>
+<section id="twice">
+<h2>名前や写真が 2 回出る</h2>
+<table>
+<thead><tr><th style="white-space:nowrap">症状</th><th style="white-space:nowrap">直し方</th></tr></thead>
+<tbody>
+<tr><td>名前が 2 回出る</td><td><a href="settings.html#display">設定</a>の「テーマが出すページの題名と同じ名前は、重ねて出さない」をオンにします</td></tr>
+<tr><td>オンにしても 2 回出る</td><td>題名と「氏名 (表示用)」が違うと、別の名前として両方出ます。同じ書き方にそろえます（間の空白も同じにします）</td></tr>
+<tr><td>似た写真が 2 枚出る</td><td>テーマがアイキャッチ画像を出しています。アイキャッチ画像とメインプロフィール画像の、どちらか片方だけにします</td></tr>
+</tbody>
+</table>
+</section>
 
-            <h3>書影や画像が表示されない</h3>
-            <p><strong>原因:</strong> 指定した画像がメディアライブラリに存在しない、または現在のユーザーに編集権限がない添付を指定している。</p>
-            <div class="step">
-                <div class="step-number">1</div>
-                <div class="step-body">
-                    <p>各画像項目の「画像を選択」から、メディアライブラリにある画像を選び直して保存してください。</p>
-                </div>
-            </div>
-        </section>
+<section id="shortcode">
+<h2>ショートコードで何も出ない</h2>
+<table>
+<thead><tr><th style="white-space:nowrap">原因</th><th style="white-space:nowrap">直し方</th></tr></thead>
+<tbody>
+<tr><td>プロフィールが公開されていない</td><td>下書き・レビュー待ち・非公開は、見る権限のない人には出ません。公開にします</td></tr>
+<tr><td>番号が違う</td><td>一覧で「編集」を押し、URL の最後の数字を確かめます</td></tr>
+<tr><td><code>section</code> のつづりが違う</td><td><a href="shortcode.html">使える言葉の表</a>と見比べます</td></tr>
+<tr><td>その部分に入力が無い</td><td>たとえば <code>section="works"</code> は、実績が 1 件も無いと何も出ません</td></tr>
+<tr><td>記号のまま表示される</td><td>プラグインが止まっているか、「コード」のブロックに貼っています。「ショートコード」のブロックに貼り直します</td></tr>
+</tbody>
+</table>
+</section>
 
-        <section>
-            <h2>動作要件</h2>
-            <table>
-                <thead>
-                    <tr><th>項目</th><th>要件</th></tr>
-                </thead>
-                <tbody>
-                    <tr><td>WordPress</td><td>6.0 以上</td></tr>
-                    <tr><td>PHP</td><td>8.0 以上</td></tr>
-                    <tr><td>PHP 拡張</td><td>DOMDocument (ext-dom)</td></tr>
-                </tbody>
-            </table>
-        </section>
+<section id="jsonld">
+<h2>構造化データが出ない</h2>
+<div class="step">
+<div class="step-number">1</div>
+<div class="step-content">
+<h3 style="margin-top:0">設定を確かめる</h3>
+<p>設定の「JSON-LD を出力する」がオンかを見ます。</p>
+<figure class="screenshot">
+<img src="images/screenshots/settings-03-jsonld.png" alt="いちばん上のスイッチです" class="lightbox-trigger">
+<figcaption>画面: いちばん上のスイッチです</figcaption>
+</figure>
+</div>
+</div>
+<div class="step">
+<div class="step-number">2</div>
+<div class="step-content">
+<h3 style="margin-top:0">見ているページを確かめる</h3>
+<p>構造化データが入るのは、プロフィールの公開ページだけです。ショートコードを貼ったページには入りません。</p>
+</div>
+</div>
+<div class="step">
+<div class="step-number">3</div>
+<div class="step-content">
+<h3 style="margin-top:0">出力位置を変える</h3>
+<p>それでも出ないときは、「出力位置」を「ページの末尾」にして、もう一度調べます。</p>
+</div>
+</div>
+<div class="step">
+<div class="step-number">4</div>
+<div class="step-content">
+<h3 style="margin-top:0">キャッシュを消す</h3>
+<p>キャッシュのプラグインを使っているときは、消してから調べます。</p>
+</div>
+</div>
+<h3>パンくずが 2 つ出ていると言われる</h3>
+<p>設定の「パンくず (BreadcrumbList) を出力する」をオフにします。</p>
+</section>
 
-        <section>
-            <h2>技術仕様</h2>
-            <ul>
-                <li>データ保存: プロフィール情報は投稿メタ (<code>_ksppm_*</code>)、プラグイン設定は <code>wp_options</code> (<code>ksppm_settings</code>) に保存されます。専用テーブルは作成しません。</li>
-                <li>キャッシュ: JSON-LD は transient で 1 時間キャッシュされ、保存時に自動で無効化されます。</li>
-                <li>外部通信・メール送信・定期実行 (Cron) はありません (すべてサイト内で完結します)。</li>
-                <li>セキュリティ: nonce・権限 (capability) チェック・入出力のサニタイズ / エスケープ、画像参照や一覧表示の権限検証を実装しています。</li>
-                <li>アンインストール時: プロフィール投稿・メタ・設定・キャッシュ・専用権限をすべて削除します。</li>
-            </ul>
-        </section>
+<section id="save">
+<h2>保存できない・警告が出る</h2>
+<table>
+<thead><tr><th>メッセージ</th><th style="white-space:nowrap">直し方</th></tr></thead>
+<tbody>
+<tr><td>保存できません: タイトル(氏名)を入力してください。</td><td>いちばん上の氏名を入れて、保存し直します</td></tr>
+<tr><td>保存しました（警告）: 日付の前後関係が不正な項目があります。値は保持しています。</td><td>保存はできています。下に出ている日付を直します</td></tr>
+<tr><td>保存に失敗しました。</td><td>時間をおいて、もう一度保存します。続くときは、サイトの管理者かサーバー会社に相談します</td></tr>
+<tr><td>プロフィールが見つかりません。</td><td>もう削除されています。一覧から開き直します</td></tr>
+<tr><td>このプロフィールを編集する権限がありません。</td><td>管理者に、<a href="settings.html#url">編集できる人の設定</a>を確かめてもらいます</td></tr>
+</tbody>
+</table>
+<figure class="screenshot">
+<img src="images/screenshots/trouble-01-notfound.png" alt="「プロフィールが見つかりません。」と出たとき" class="lightbox-trigger">
+<figcaption>画面: 「プロフィールが見つかりません。」と出たとき</figcaption>
+</figure>
+</section>
 
-        <figure class="infographic">
-            <img src="images/infographics/architecture.png" alt="プラグインのデータと出力のアーキテクチャ">
-            <figcaption>図: 入力データから構造化データ・フロント表示までのアーキテクチャ</figcaption>
-        </figure>
+<section id="s9">
+<h2>URL プレフィックスを消せない・足せない</h2>
+<p>使っているプロフィールがあると消せません。固定ページと同じ言葉や、使えない文字も登録できません。<a href="url-settings.html">メッセージの一覧</a>を見てください。</p>
+</section>
+
+<section id="s10">
+<h2>画像が出ない・選べない</h2>
+<table>
+<thead><tr><th style="white-space:nowrap">症状</th><th style="white-space:nowrap">直し方</th></tr></thead>
+<tbody>
+<tr><td>画像が消えた</td><td>メディアライブラリから画像を消すと、プロフィールからも消えます。もう一度入れて、選び直します</td></tr>
+<tr><td>画像を選んでも保存されない</td><td>ほかの人が入れた画像を使う権限が無いことがあります。自分で入れた画像を選ぶか、管理者に頼みます</td></tr>
+<tr><td>顔写真の顔が切れる</td><td>顔写真は、中央を丸く切り抜いて出します。顔が中央にある、正方形の画像にします</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="menu">
+<h2>メニューや設定が見えない</h2>
+<table>
+<thead><tr><th style="white-space:nowrap">症状</th><th style="white-space:nowrap">原因</th></tr></thead>
+<tbody>
+<tr><td>左メニューに出ない</td><td>プラグインが有効になっていないか、プロフィールを編集できる権限がありません</td></tr>
+<tr><td>「設定」を開けない</td><td>設定を変えられるのは管理者だけです</td></tr>
+<tr><td>一覧に、ほかの人のプロフィールが出ない</td><td>自分が編集できるものだけが出ます</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="install">
+<h2>更新・インストールで困ったとき</h2>
+<table>
+<thead><tr><th style="white-space:nowrap">症状</th><th style="white-space:nowrap">直し方</th></tr></thead>
+<tbody>
+<tr><td>ZIP が大きすぎると出る</td><td>FTP などで、フォルダーごとサーバーに置きます。<a href="setup.html">インストール</a>を見てください</td></tr>
+<tr><td>版を見比べる表が出なかった</td><td>別のプラグインとして入っています。<a href="update-uninstall.html#folder">直し方</a>を見てください</td></tr>
+<tr><td>動作に必要な版が足りないと出る</td><td>WordPress 6.0 以上、PHP 8.0 以上が必要です。PHP はサーバーの管理画面で変えられます</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="s13">
+<h2>それでも直らないとき</h2>
+<div class="step">
+<div class="step-number">1</div>
+<div class="step-content">
+<h3 style="margin-top:0">ほかのプラグインを止めて比べる</h3>
+<p>ほかのプラグインを 1 つずつ止めて、直るかを見ます。お客さんが見ているサイトでは、アクセスの少ない時間に行ってください。</p>
+</div>
+</div>
+<div class="step">
+<div class="step-number">2</div>
+<div class="step-content">
+<h3 style="margin-top:0">テーマを変えて比べる</h3>
+<p>WordPress に最初から入っているテーマに変えて、直るかを見ます。</p>
+</div>
+</div>
+<div class="step">
+<div class="step-number">3</div>
+<div class="step-content">
+<h3 style="margin-top:0">分かったことを書き出す</h3>
+<p>WordPress・PHP・このプラグインの版、テーマの名前、起きていること、直前にしたことをまとめておくと、相談したときに早く進みます。</p>
+</div>
+</div>
+</section>
+
+<section id="s14">
+<h2>動作に必要な環境</h2>
+<table>
+<thead><tr><th style="white-space:nowrap">項目</th><th>必要なもの</th></tr></thead>
+<tbody>
+<tr><td>WordPress</td><td>6.0 以上</td></tr>
+<tr><td>PHP</td><td>8.0 以上（DOM の機能が使えること。多くのサーバーでは最初から使えます）</td></tr>
+<tr><td>外部のサービス</td><td>必要ありません。契約や登録も要りません</td></tr>
+</tbody>
+</table>
+</section>
 
         <nav class="page-nav">
-            <a href="custom-blocks.html" class="prev">&laquo; カスタムブロックとショートコード</a>
-            <span></span>
+            <a href="faq.html" class="prev">よくある質問</a>
+            <a href="glossary.html" class="next">用語集</a>
         </nav>
 
         <footer class="manual-footer">
             <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛 (Tsuyoshi Kashiwazaki)</a></p>
-            <p>プラグイン: Kashiwazaki SEO ProfilePage Maker v1.0.1</p>
+            <p>プラグイン: Kashiwazaki SEO ProfilePage Maker v1.0.2</p>
         </footer>
     </main>
 

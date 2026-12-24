@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>経歴・所属 - ProfilePage Maker マニュアル</title>
+    <link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+    <button class="hamburger-btn" aria-label="メニューを開く">&#9776;</button>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2 style="color:#fff;">ProfilePage Maker</h2>
+            <span class="version">v1.0.2</span>
+            <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
+        </div>
+        <ul>
+            <li><a href="index.html">概要</a></li>
+            <li><a href="setup.html">インストール・初期設定</a></li>
+            <li><a href="quickstart.html">最初のプロフィールを作る</a></li>
+            <li class="section-label">管理画面</li>
+            <li><a href="profile-list.html">プロフィール一覧</a></li>
+            <li><a href="profile.html">編集画面の見かた</a></li>
+            <li><a href="repeater.html">行を増やす欄と画像の使い方</a></li>
+            <li class="section-label">入力するタブ</li>
+            <li><a href="tab-basic.html">基本情報</a></li>
+            <li><a href="tab-identity.html">個人情報</a></li>
+            <li><a href="tab-contact.html">連絡先・SNS</a></li>
+            <li><a href="tab-career.html">経歴・所属</a></li>
+            <li><a href="tab-expertise.html">専門性・知識</a></li>
+            <li><a href="tab-works.html">著作・論文・特許</a></li>
+            <li><a href="custom-blocks.html">カスタムブロック</a></li>
+            <li><a href="tab-inquiry.html">お問い合わせ</a></li>
+            <li><a href="tab-media.html">画像・メディア</a></li>
+            <li class="section-label">公開と表示</li>
+            <li><a href="public-page.html">公開ページの見え方</a></li>
+            <li><a href="shortcode.html">ショートコードで埋め込む</a></li>
+            <li><a href="url-settings.html">URL の設定</a></li>
+            <li><a href="structured-data.html">構造化データ (JSON-LD)</a></li>
+            <li class="section-label">設定と管理</li>
+            <li><a href="settings.html">設定の画面（全項目）</a></li>
+            <li><a href="usage-screen.html">「使い方」の画面</a></li>
+            <li><a href="update-uninstall.html">更新・停止・削除</a></li>
+            <li class="section-label">困ったとき</li>
+            <li><a href="examples.html">目的別の使い方</a></li>
+            <li><a href="faq.html">よくある質問</a></li>
+            <li><a href="troubleshooting.html">トラブルシューティング</a></li>
+            <li><a href="glossary.html">用語集</a></li>
+        </ul>
+    </nav>
+
+    <main class="content">
+        <h1>経歴・所属</h1>
+        <p class="lead">現職・以前の経歴・学歴・資格・受賞・趣味を入れるタブです。経歴は、公開ページで見やすい表になります。</p>
+<figure class="infographic">
+<img src="images/infographics/career-timeline.png" alt="在任終了の日付で、表示と構造化データが変わります" class="lightbox-trigger">
+<figcaption>図: 在任終了の日付で、表示と構造化データが変わります</figcaption>
+</figure>
+
+<section id="s1">
+<h2>このタブの全体</h2>
+<figure class="screenshot">
+<img src="images/screenshots/career-01-all.png" alt="「経歴・所属」のタブ。6 つの項目があります" class="lightbox-trigger">
+<figcaption>画面: 「経歴・所属」のタブ。6 つの項目があります</figcaption>
+</figure>
+<p>行の足し方・並べ替え・消し方は、どの項目も同じです。<a href="repeater.html">行を増やす欄の使い方</a>を見てください。</p>
+</section>
+
+<section id="s2">
+<h2>現職・所属組織</h2>
+<figure class="screenshot">
+<img src="images/screenshots/career-02-works-for.png" alt="いま所属している組織を入れます" class="lightbox-trigger">
+<figcaption>画面: いま所属している組織を入れます</figcaption>
+</figure>
+<table>
+<thead><tr><th style="white-space:nowrap">項目</th><th>入れる内容</th><th style="white-space:nowrap">例</th></tr></thead>
+<tbody>
+<tr><td>組織名</td><td>会社・学校・団体の名前</td><td>花子料理研究所</td></tr>
+<tr><td>組織 URL</td><td>組織のサイト。組織名がリンクになります</td><td><code>https://<wbr>example.<wbr>com/</code></td></tr>
+<tr><td>役職</td><td>役職や担当</td><td>代表</td></tr>
+<tr><td>在任開始</td><td>始めた日</td><td>2016/04/01</td></tr>
+<tr><td>在任終了 (現職は空)</td><td>いまも続いているときは空けておきます</td><td>（空）</td></tr>
+</tbody>
+</table>
+<p>在任終了が空のときは、公開ページに「2016-04-01 ～ 現在」と出ます。</p>
+<div class="callout callout-note">
+<div class="callout-title">辞めたとき</div>
+<p>在任終了の日を入れると、その日が過ぎたあとは、構造化データの「いまの勤め先」に入らなくなります。ページの表には残るので、「以前の経歴」に移すと、読む人にも分かりやすくなります。</p>
+</div>
+</section>
+
+<section id="s3">
+<h2>以前の経歴</h2>
+<figure class="screenshot">
+<img src="images/screenshots/career-03-past-career.png" alt="前に所属していた組織を入れます" class="lightbox-trigger">
+<figcaption>画面: 前に所属していた組織を入れます</figcaption>
+</figure>
+<table>
+<thead><tr><th style="white-space:nowrap">項目</th><th>入れる内容</th><th style="white-space:nowrap">例</th></tr></thead>
+<tbody>
+<tr><td>組織名</td><td>会社・学校・団体の名前</td><td>中央総合病院 栄養管理室</td></tr>
+<tr><td>役職</td><td>役職や担当</td><td>管理栄養士</td></tr>
+<tr><td>在任開始</td><td>始めた日</td><td>2002/04/01</td></tr>
+<tr><td>在任終了</td><td>終えた日</td><td>2008/03/31</td></tr>
+<tr><td>説明</td><td>どんな仕事をしたか。組織名の下に小さく出ます</td><td>入院している方の献立を担当。</td></tr>
+</tbody>
+</table>
+<figure class="screenshot">
+<img src="images/screenshots/public-05-career.png" alt="公開ページの「現職・所属」と「以前の経歴」" class="lightbox-trigger">
+<figcaption>画面: 公開ページの「現職・所属」と「以前の経歴」</figcaption>
+</figure>
+</section>
+
+<section id="s4">
+<h2>学歴</h2>
+<figure class="screenshot">
+<img src="images/screenshots/career-04-alumni-of.png" alt="学歴" class="lightbox-trigger">
+<figcaption>画面: 学歴</figcaption>
+</figure>
+<table>
+<thead><tr><th style="white-space:nowrap">項目</th><th>入れる内容</th><th style="white-space:nowrap">例</th></tr></thead>
+<tbody>
+<tr><td>学校名</td><td>学校と学部の名前</td><td>みどり大学 栄養学部</td></tr>
+<tr><td>学校 URL</td><td>学校のサイト。学校名がリンクになります</td><td><code>https://<wbr>example.<wbr>com/<wbr>univ/</code></td></tr>
+<tr><td>学位</td><td>学位や専攻</td><td>学士（栄養学）</td></tr>
+<tr><td>卒業年月</td><td>卒業した日</td><td>2002/03/31</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="s5">
+<h2>資格・認定</h2>
+<figure class="screenshot">
+<img src="images/screenshots/career-05-credentials.png" alt="資格・認定" class="lightbox-trigger">
+<figcaption>画面: 資格・認定</figcaption>
+</figure>
+<table>
+<thead><tr><th style="white-space:nowrap">項目</th><th>入れる内容</th><th style="white-space:nowrap">例</th></tr></thead>
+<tbody>
+<tr><td>資格名</td><td>資格や認定の名前</td><td>管理栄養士</td></tr>
+<tr><td>発行機関</td><td>資格を出している所</td><td>厚生労働省</td></tr>
+<tr><td>取得日</td><td>取った日</td><td>2002/05/10</td></tr>
+<tr><td>有効期限</td><td>期限がある資格だけ入れます</td><td>（空）</td></tr>
+<tr><td>証明 URL</td><td>証明や登録を確かめられるページ。資格名がリンクになります</td><td><code>https://<wbr>example.<wbr>com/<wbr>cert/</code></td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="s6">
+<h2>受賞・表彰</h2>
+<figure class="screenshot">
+<img src="images/screenshots/career-06-awards.png" alt="受賞・表彰" class="lightbox-trigger">
+<figcaption>画面: 受賞・表彰</figcaption>
+</figure>
+<table>
+<thead><tr><th style="white-space:nowrap">項目</th><th>入れる内容</th><th style="white-space:nowrap">例</th></tr></thead>
+<tbody>
+<tr><td>賞名</td><td>賞の名前</td><td>食育活動賞</td></tr>
+<tr><td>受賞日</td><td>受けた日</td><td>2021/11/20</td></tr>
+<tr><td>授与機関</td><td>賞を出した所</td><td>例の食育協会</td></tr>
+<tr><td>関連 URL</td><td>発表のページなど。賞名がリンクになります</td><td><code>https://<wbr>example.<wbr>com/<wbr>award/</code></td></tr>
+</tbody>
+</table>
+<figure class="screenshot">
+<img src="images/screenshots/public-06-alumni.png" alt="公開ページの学歴・資格・受賞。どの行にも入っていない列は出ません" class="lightbox-trigger">
+<figcaption>画面: 公開ページの学歴・資格・受賞。どの行にも入っていない列は出ません</figcaption>
+</figure>
+</section>
+
+<section id="s7">
+<h2>趣味・特技</h2>
+<figure class="screenshot">
+<img src="images/screenshots/career-07-hobbies.png" alt="趣味・特技は、文章で入れます" class="lightbox-trigger">
+<figcaption>画面: 趣味・特技は、文章で入れます</figcaption>
+</figure>
+<p>仕事以外の人柄が伝わることを、自由に書きます。<code>[表示名](https://<wbr>example.<wbr>com/<wbr>)</code> の形で書くと、その部分がリンクになります。</p>
+<pre><code>山歩きと、[家庭菜園](https://example.com/garden/)。週末は市場をまわっています。</code></pre>
+<figure class="screenshot">
+<img src="images/screenshots/public-15-hobbies.png" alt="公開ページでは、ページの終わりのほうに出ます" class="lightbox-trigger">
+<figcaption>画面: 公開ページでは、ページの終わりのほうに出ます</figcaption>
+</figure>
+</section>
+
+<section id="schema">
+<h2>構造化データでの名前</h2>
+<figure class="screenshot">
+<img src="images/screenshots/schema-map-career.png" alt="タブのいちばん下にある対応表" class="lightbox-trigger">
+<figcaption>画面: タブのいちばん下にある対応表</figcaption>
+</figure>
+<table>
+<thead><tr><th style="white-space:nowrap">項目</th><th>構造化データでの名前</th></tr></thead>
+<tbody>
+<tr><td>現職・所属組織（在任中のもの）</td><td><code>worksFor</code></td></tr>
+<tr><td>学歴</td><td><code>alumniOf</code></td></tr>
+<tr><td>資格・認定</td><td><code>hasCredential</code></td></tr>
+<tr><td>受賞・表彰</td><td><code>award</code></td></tr>
+</tbody>
+</table>
+<p>「以前の経歴」と「趣味・特技」は、ページには出ますが、構造化データには入りません。</p>
+</section>
+
+        <nav class="page-nav">
+            <a href="tab-contact.html" class="prev">連絡先・SNS</a>
+            <a href="tab-expertise.html" class="next">専門性・知識</a>
+        </nav>
+
+        <footer class="manual-footer">
+            <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛 (Tsuyoshi Kashiwazaki)</a></p>
+            <p>プラグイン: Kashiwazaki SEO ProfilePage Maker v1.0.2</p>
+        </footer>
+    </main>
+
+    <div class="lightbox"></div>
+    <script src="js/manual.js?v=1"></script>
+</body>
+</html>

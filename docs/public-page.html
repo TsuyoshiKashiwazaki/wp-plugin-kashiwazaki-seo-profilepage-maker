@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>公開ページの見え方 - ProfilePage Maker マニュアル</title>
+    <link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+    <button class="hamburger-btn" aria-label="メニューを開く">&#9776;</button>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2 style="color:#fff;">ProfilePage Maker</h2>
+            <span class="version">v1.0.2</span>
+            <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
+        </div>
+        <ul>
+            <li><a href="index.html">概要</a></li>
+            <li><a href="setup.html">インストール・初期設定</a></li>
+            <li><a href="quickstart.html">最初のプロフィールを作る</a></li>
+            <li class="section-label">管理画面</li>
+            <li><a href="profile-list.html">プロフィール一覧</a></li>
+            <li><a href="profile.html">編集画面の見かた</a></li>
+            <li><a href="repeater.html">行を増やす欄と画像の使い方</a></li>
+            <li class="section-label">入力するタブ</li>
+            <li><a href="tab-basic.html">基本情報</a></li>
+            <li><a href="tab-identity.html">個人情報</a></li>
+            <li><a href="tab-contact.html">連絡先・SNS</a></li>
+            <li><a href="tab-career.html">経歴・所属</a></li>
+            <li><a href="tab-expertise.html">専門性・知識</a></li>
+            <li><a href="tab-works.html">著作・論文・特許</a></li>
+            <li><a href="custom-blocks.html">カスタムブロック</a></li>
+            <li><a href="tab-inquiry.html">お問い合わせ</a></li>
+            <li><a href="tab-media.html">画像・メディア</a></li>
+            <li class="section-label">公開と表示</li>
+            <li><a href="public-page.html">公開ページの見え方</a></li>
+            <li><a href="shortcode.html">ショートコードで埋め込む</a></li>
+            <li><a href="url-settings.html">URL の設定</a></li>
+            <li><a href="structured-data.html">構造化データ (JSON-LD)</a></li>
+            <li class="section-label">設定と管理</li>
+            <li><a href="settings.html">設定の画面（全項目）</a></li>
+            <li><a href="usage-screen.html">「使い方」の画面</a></li>
+            <li><a href="update-uninstall.html">更新・停止・削除</a></li>
+            <li class="section-label">困ったとき</li>
+            <li><a href="examples.html">目的別の使い方</a></li>
+            <li><a href="faq.html">よくある質問</a></li>
+            <li><a href="troubleshooting.html">トラブルシューティング</a></li>
+            <li><a href="glossary.html">用語集</a></li>
+        </ul>
+    </nav>
+
+    <main class="content">
+        <h1>公開ページの見え方</h1>
+        <p class="lead">入力した内容が、公開ページのどこに、どんな形で出るかを、上から順に説明します。入力していない項目は、見出しごと出ません。</p>
+<figure class="infographic">
+<img src="images/infographics/page-order.png" alt="セクションの並び順は、設定で 2 種類から選べます" class="lightbox-trigger">
+<figcaption>図: セクションの並び順は、設定で 2 種類から選べます</figcaption>
+</figure>
+
+<section id="s1">
+<h2>ページの先頭</h2>
+<figure class="screenshot">
+<img src="images/screenshots/public-02-hero.png" alt="カバー画像・顔写真・ふりがな・ローマ字・肩書・自己紹介" class="lightbox-trigger">
+<figcaption>画面: カバー画像・顔写真・ふりがな・ローマ字・肩書・自己紹介</figcaption>
+</figure>
+<table>
+<thead><tr><th style="white-space:nowrap">出るもの</th><th>入力する場所</th></tr></thead>
+<tbody>
+<tr><td>カバー画像</td><td><a href="tab-media.html">画像・メディア</a></td></tr>
+<tr><td>顔写真</td><td><a href="tab-media.html">画像・メディア</a>（空のときはアイキャッチ画像）</td></tr>
+<tr><td>氏名・ふりがな・ローマ字</td><td><a href="tab-basic.html">基本情報</a></td></tr>
+<tr><td>肩書</td><td><a href="tab-basic.html">基本情報</a>の「現職 (肩書)」</td></tr>
+<tr><td>自己紹介</td><td><a href="tab-basic.html">基本情報</a>の「自己紹介 (短文)」</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="s2">
+<h2>来歴と基本情報</h2>
+<figure class="screenshot">
+<img src="images/screenshots/public-03-bio-info.png" alt="文章の「来歴」と、項目を並べた「基本情報」" class="lightbox-trigger">
+<figcaption>画面: 文章の「来歴」と、項目を並べた「基本情報」</figcaption>
+</figure>
+<p>「基本情報」には、氏名・ふりがな・ニックネーム・代名詞・性別・出生地・生年月日・国籍・身長・体重・現職・メール・電話・ウェブサイトのうち、入力してあり、公開にしたものだけが出ます。</p>
+</section>
+
+<section id="s3">
+<h2>SNS / 外部プロフィール</h2>
+<figure class="screenshot">
+<img src="images/screenshots/public-04-sns.png" alt="アイコンを押すと、そのページが新しいタブで開きます" class="lightbox-trigger">
+<figcaption>画面: アイコンを押すと、そのページが新しいタブで開きます</figcaption>
+</figure>
+</section>
+
+<section id="s4">
+<h2>経歴の表</h2>
+<figure class="screenshot">
+<img src="images/screenshots/public-05-career.png" alt="「現職・所属」と「以前の経歴」" class="lightbox-trigger">
+<figcaption>画面: 「現職・所属」と「以前の経歴」</figcaption>
+</figure>
+<figure class="screenshot">
+<img src="images/screenshots/public-06-alumni.png" alt="「学歴」「資格・認定」「受賞・表彰」" class="lightbox-trigger">
+<figcaption>画面: 「学歴」「資格・認定」「受賞・表彰」</figcaption>
+</figure>
+<h3>表の決まり</h3>
+<ul>
+<li>在任終了が空の現職は「～ 現在」と出ます。</li>
+<li>どの行にも入っていない列は、列ごと出ません。</li>
+<li>URL を入れた行は、名前がリンクになります。</li>
+<li>名前が空で URL だけがある行は、サイトの住所が名前の代わりに出ます。</li>
+</ul>
+</section>
+
+<section id="s5">
+<h2>専門性・知識</h2>
+<figure class="screenshot">
+<img src="images/screenshots/public-07-expertise.png" alt="専門分野・対応言語・スキル" class="lightbox-trigger">
+<figcaption>画面: 専門分野・対応言語・スキル</figcaption>
+</figure>
+</section>
+
+<section id="s6">
+<h2>書籍・論文・特許・商標・取材・講演</h2>
+<figure class="screenshot">
+<img src="images/screenshots/public-08-books.png" alt="書籍は、表紙の付いたカードです" class="lightbox-trigger">
+<figcaption>画面: 書籍は、表紙の付いたカードです</figcaption>
+</figure>
+<figure class="screenshot">
+<img src="images/screenshots/public-09-articles.png" alt="論文は、PDF と要旨も出せます" class="lightbox-trigger">
+<figcaption>画面: 論文は、PDF と要旨も出せます</figcaption>
+</figure>
+<figure class="screenshot">
+<img src="images/screenshots/public-10-patents.png" alt="特許と商標登録" class="lightbox-trigger">
+<figcaption>画面: 特許と商標登録</figcaption>
+</figure>
+<figure class="screenshot">
+<img src="images/screenshots/public-11-media.png" alt="取材・執筆・監修と、講演・セミナー" class="lightbox-trigger">
+<figcaption>画面: 取材・執筆・監修と、講演・セミナー</figcaption>
+</figure>
+<p>「概要」「要旨」「説明」は、はじめは閉じていて、押すと開きます。</p>
+</section>
+
+<section id="s7">
+<h2>カスタムブロック・お問い合わせ・動画・趣味</h2>
+<figure class="screenshot">
+<img src="images/screenshots/public-12-blocks.png" alt="カスタムブロック。ブロック名が見出しになります" class="lightbox-trigger">
+<figcaption>画面: カスタムブロック。ブロック名が見出しになります</figcaption>
+</figure>
+<figure class="screenshot">
+<img src="images/screenshots/public-13-contact.png" alt="お問い合わせ" class="lightbox-trigger">
+<figcaption>画面: お問い合わせ</figcaption>
+</figure>
+<figure class="screenshot">
+<img src="images/screenshots/public-14-videos.png" alt="動画配信" class="lightbox-trigger">
+<figcaption>画面: 動画配信</figcaption>
+</figure>
+<figure class="screenshot">
+<img src="images/screenshots/public-15-hobbies.png" alt="趣味・特技と、最終更新の日付" class="lightbox-trigger">
+<figcaption>画面: 趣味・特技と、最終更新の日付</figcaption>
+</figure>
+<p>「最終更新」は、そのプロフィールを最後に保存した日です。自動で変わります。</p>
+</section>
+
+<section id="order">
+<h2>並び順</h2>
+<p>並び順は<a href="settings.html#display">設定</a>の「セクションの並び順」で選びます。出る内容はどちらも同じです。</p>
+<table>
+<thead><tr><th style="white-space:nowrap">順番</th><th style="white-space:nowrap">標準</th><th>動画・趣味を先に</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>来歴</td><td>来歴</td></tr>
+<tr><td>2</td><td>基本情報</td><td>基本情報</td></tr>
+<tr><td>3</td><td>SNS / 外部プロフィール</td><td>SNS / 外部プロフィール</td></tr>
+<tr><td>4</td><td>現職・所属</td><td>動画配信</td></tr>
+<tr><td>5</td><td>以前の経歴</td><td>現職・所属</td></tr>
+<tr><td>6</td><td>学歴</td><td>以前の経歴</td></tr>
+<tr><td>7</td><td>資格・認定</td><td>趣味・特技</td></tr>
+<tr><td>8</td><td>受賞・表彰</td><td>カスタムブロック</td></tr>
+<tr><td>9</td><td>専門性・知識</td><td>商標登録</td></tr>
+<tr><td>10</td><td>書籍</td><td>学術論文</td></tr>
+</tbody>
+</table>
+<p>表の続きです。</p>
+<table>
+<thead><tr><th style="white-space:nowrap">順番</th><th style="white-space:nowrap">標準</th><th>動画・趣味を先に</th></tr></thead>
+<tbody>
+<tr><td>11</td><td>学術論文</td><td>書籍</td></tr>
+<tr><td>12</td><td>特許</td><td>取材・執筆・監修</td></tr>
+<tr><td>13</td><td>商標登録</td><td>講演・セミナー</td></tr>
+<tr><td>14</td><td>取材・執筆・監修</td><td>学歴</td></tr>
+<tr><td>15</td><td>講演・セミナー</td><td>資格・認定</td></tr>
+<tr><td>16</td><td>カスタムブロック</td><td>受賞・表彰</td></tr>
+<tr><td>17</td><td>お問い合わせ</td><td>専門性・知識</td></tr>
+<tr><td>18</td><td>動画配信</td><td>特許</td></tr>
+<tr><td>19</td><td>趣味・特技</td><td>お問い合わせ</td></tr>
+</tbody>
+</table>
+<figure class="screenshot">
+<img src="images/screenshots/public-19-order.png" alt="同じ人のページを並べたところ。左が「標準」、右が「動画・趣味を先に」" class="lightbox-trigger">
+<figcaption>画面: 同じ人のページを並べたところ。左が「標準」、右が「動画・趣味を先に」</figcaption>
+</figure>
+</section>
+
+<section id="s9">
+<h2>スマートフォンでの見え方</h2>
+<p>画面の幅に合わせて、自動で形が変わります。別の設定は要りません。</p>
+<figure class="screenshot">
+<img src="images/screenshots/public-16-mobile.png" alt="スマートフォンで見たところ。左から、ページの先頭・経歴の表・書籍です" class="lightbox-trigger">
+<figcaption>画面: スマートフォンで見たところ。左から、ページの先頭・経歴の表・書籍です</figcaption>
+</figure>
+<table>
+<thead><tr><th style="white-space:nowrap">場所</th><th>スマートフォンでは</th></tr></thead>
+<tbody>
+<tr><td>ページの先頭</td><td>カバー画像・顔写真・氏名が縦に並びます</td></tr>
+<tr><td>表</td><td>画面の幅に収まるように、文字が折り返します</td></tr>
+<tr><td>書籍</td><td>1 冊ずつ、縦に並びます</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="s10">
+<h2>テーマによる違い</h2>
+<p>文字の形・大きさ・ページの幅・題名の出し方は、使っているテーマに合わせて変わります。このマニュアルの写真は、WordPress に最初から入っているテーマ「Twenty Twenty-Five」で撮ったものです。</p>
+<p>名前がページの上に 2 回出るときは、<a href="settings.html#display">設定</a>の「テーマが出すページの題名と同じ名前は、重ねて出さない」をオンにしてください。</p>
+</section>
+
+        <nav class="page-nav">
+            <a href="tab-media.html" class="prev">画像・メディア</a>
+            <a href="shortcode.html" class="next">ショートコードで埋め込む</a>
+        </nav>
+
+        <footer class="manual-footer">
+            <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛 (Tsuyoshi Kashiwazaki)</a></p>
+            <p>プラグイン: Kashiwazaki SEO ProfilePage Maker v1.0.2</p>
+        </footer>
+    </main>
+
+    <div class="lightbox"></div>
+    <script src="js/manual.js?v=1"></script>
+</body>
+</html>

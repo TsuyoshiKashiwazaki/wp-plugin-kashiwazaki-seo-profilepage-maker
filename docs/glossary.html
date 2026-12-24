@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用語集 - ProfilePage Maker マニュアル</title>
+    <link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+    <button class="hamburger-btn" aria-label="メニューを開く">&#9776;</button>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2 style="color:#fff;">ProfilePage Maker</h2>
+            <span class="version">v1.0.2</span>
+            <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
+        </div>
+        <ul>
+            <li><a href="index.html">概要</a></li>
+            <li><a href="setup.html">インストール・初期設定</a></li>
+            <li><a href="quickstart.html">最初のプロフィールを作る</a></li>
+            <li class="section-label">管理画面</li>
+            <li><a href="profile-list.html">プロフィール一覧</a></li>
+            <li><a href="profile.html">編集画面の見かた</a></li>
+            <li><a href="repeater.html">行を増やす欄と画像の使い方</a></li>
+            <li class="section-label">入力するタブ</li>
+            <li><a href="tab-basic.html">基本情報</a></li>
+            <li><a href="tab-identity.html">個人情報</a></li>
+            <li><a href="tab-contact.html">連絡先・SNS</a></li>
+            <li><a href="tab-career.html">経歴・所属</a></li>
+            <li><a href="tab-expertise.html">専門性・知識</a></li>
+            <li><a href="tab-works.html">著作・論文・特許</a></li>
+            <li><a href="custom-blocks.html">カスタムブロック</a></li>
+            <li><a href="tab-inquiry.html">お問い合わせ</a></li>
+            <li><a href="tab-media.html">画像・メディア</a></li>
+            <li class="section-label">公開と表示</li>
+            <li><a href="public-page.html">公開ページの見え方</a></li>
+            <li><a href="shortcode.html">ショートコードで埋め込む</a></li>
+            <li><a href="url-settings.html">URL の設定</a></li>
+            <li><a href="structured-data.html">構造化データ (JSON-LD)</a></li>
+            <li class="section-label">設定と管理</li>
+            <li><a href="settings.html">設定の画面（全項目）</a></li>
+            <li><a href="usage-screen.html">「使い方」の画面</a></li>
+            <li><a href="update-uninstall.html">更新・停止・削除</a></li>
+            <li class="section-label">困ったとき</li>
+            <li><a href="examples.html">目的別の使い方</a></li>
+            <li><a href="faq.html">よくある質問</a></li>
+            <li><a href="troubleshooting.html">トラブルシューティング</a></li>
+            <li><a href="glossary.html">用語集</a></li>
+        </ul>
+    </nav>
+
+    <main class="content">
+        <h1>用語集</h1>
+        <p class="lead">このマニュアルと管理画面に出てくる言葉を、短く説明します。</p>
+<figure class="infographic">
+<img src="images/infographics/glossary-map.png" alt="よく出てくる 3 つの言葉" class="lightbox-trigger">
+<figcaption>図: よく出てくる 3 つの言葉</figcaption>
+</figure>
+
+<section id="s1">
+<h2>管理画面の言葉</h2>
+<table>
+<thead><tr><th style="white-space:nowrap">言葉</th><th style="white-space:nowrap">意味</th></tr></thead>
+<tbody>
+<tr><td>プロフィール</td><td>1 人分の情報をまとめたもの。1 つに 1 つの URL が付きます</td></tr>
+<tr><td>タイトル（氏名）</td><td>ページの題名。編集画面のいちばん上の欄です</td></tr>
+<tr><td>公開</td><td>だれでも見られる状態</td></tr>
+<tr><td>下書き</td><td>編集できる人だけが見られる、書きかけの状態</td></tr>
+<tr><td>レビュー待ち</td><td>ほかの人の確認を待っている状態</td></tr>
+<tr><td>非公開</td><td>管理者・編集者と、作った本人だけが見られる状態</td></tr>
+<tr><td>アイキャッチ画像</td><td>記事の一覧や SNS で、テーマが使う画像</td></tr>
+<tr><td>カスタムブロック</td><td>好きな見出しを付けられる一覧</td></tr>
+<tr><td>メディアライブラリ</td><td>サイトに入れた画像をためておく場所</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="s2">
+<h2>URL の言葉</h2>
+<table>
+<thead><tr><th style="white-space:nowrap">言葉</th><th style="white-space:nowrap">意味</th></tr></thead>
+<tbody>
+<tr><td>スラッグ</td><td>URL の最後に付く名前。<code>yamada-hanako</code> の部分</td></tr>
+<tr><td>プレフィックス</td><td>スラッグの前に付く部分。<code>profile</code> や <code>team</code></td></tr>
+<tr><td>パーマリンク</td><td>WordPress の、ページの URL の決まり</td></tr>
+<tr><td>転送（301）</td><td>前の URL を開いた人を、新しい URL へ自動で送ること。検索エンジンにも「引っ越した」と伝わります</td></tr>
+<tr><td>404</td><td>「ページが見つかりません」という意味の番号</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="s3">
+<h2>構造化データの言葉</h2>
+<table>
+<thead><tr><th style="white-space:nowrap">言葉</th><th style="white-space:nowrap">意味</th></tr></thead>
+<tbody>
+<tr><td>構造化データ</td><td>内容を、機械が読める決まった形で書いたもの</td></tr>
+<tr><td>schema.org</td><td>構造化データの名前の決まりを作っている団体のサイト</td></tr>
+<tr><td>JSON-LD</td><td>構造化データの書き方の 1 つ。Google がすすめている形です</td></tr>
+<tr><td>ProfilePage</td><td>「1 人の人を紹介するページ」という意味の名前</td></tr>
+<tr><td>Person</td><td>「人」という意味の名前</td></tr>
+<tr><td>sameAs</td><td>「このページも同じ人のもの」と伝える名前。SNS などの URL が入ります</td></tr>
+<tr><td>speakable</td><td>声で読み上げるのに向いた部分を示す名前</td></tr>
+<tr><td>BreadcrumbList（パンくず）</td><td>そのページまでの道順を示すもの。「HOME → 山田 花子」など</td></tr>
+<tr><td>リッチリザルト</td><td>検索結果に出る、写真や情報の付いた特別な表示</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="s4">
+<h2>検索と AI の言葉</h2>
+<table>
+<thead><tr><th style="white-space:nowrap">言葉</th><th style="white-space:nowrap">意味</th></tr></thead>
+<tbody>
+<tr><td>SEO</td><td>検索エンジンで、内容が正しく伝わり、見つけてもらえるようにすること</td></tr>
+<tr><td>GEO</td><td>AI の検索や回答で、内容が正しく伝わるようにすること</td></tr>
+<tr><td>E-E-A-T</td><td>経験・専門性・権威性・信頼性の頭文字。Google が情報の質を考えるときの見方です</td></tr>
+<tr><td>キャッシュ</td><td>ページを早く出すための写し。古い写しが残っていると、変更がすぐに出ません</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="s5">
+<h2>そのほかの言葉</h2>
+<table>
+<thead><tr><th style="white-space:nowrap">言葉</th><th style="white-space:nowrap">意味</th></tr></thead>
+<tbody>
+<tr><td>ショートコード</td><td>記事に貼ると、決まった内容に置き換わる短い記号</td></tr>
+<tr><td>プラグイン</td><td>WordPress に機能を足すもの</td></tr>
+<tr><td>テーマ</td><td>サイトの見た目を決めるもの</td></tr>
+<tr><td>DOI</td><td>論文に付く、世界で 1 つだけの番号</td></tr>
+<tr><td>ISBN</td><td>本に付く、世界で 1 つだけの番号</td></tr>
+<tr><td>有効化・無効化</td><td>プラグインを動かすこと・止めること</td></tr>
+</tbody>
+</table>
+</section>
+
+        <nav class="page-nav">
+            <a href="troubleshooting.html" class="prev">トラブルシューティング</a>
+        </nav>
+
+        <footer class="manual-footer">
+            <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛 (Tsuyoshi Kashiwazaki)</a></p>
+            <p>プラグイン: Kashiwazaki SEO ProfilePage Maker v1.0.2</p>
+        </footer>
+    </main>
+
+    <div class="lightbox"></div>
+    <script src="js/manual.js?v=1"></script>
+</body>
+</html>
