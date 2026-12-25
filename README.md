@@ -7,6 +7,14 @@
 
 schema.org **ProfilePage / Person** 構造化データを完備した、SEO・E-E-A-T 強化型のプロフィールページ生成プラグインです。人物の知的資産（著作・特許・論文・取材・登壇など）を機械可読化し、Google Knowledge Graph と AI 検索（AI Overviews / Perplexity 等）の双方から認知される Authority Page を作成します。
 
+## 動画で見る
+
+パン教室の先生のプロフィールページを、インストールから公開まで通して作ります。勤め先と働き始めた日を入れると経歴の表ができ、イベントの案内にも同じプロフィールを載せられる様子をご覧ください。
+
+<a href="https://youtu.be/s9O2KxF8_Is"><img src="docs/images/youtube-demo.jpg" alt="Kashiwazaki SEO ProfilePage Maker でプロフィールページを作る実演を YouTube で見る（6分15秒）" width="640"></a>
+
+▶ [YouTubeで動画を見る（6分15秒）](https://youtu.be/s9O2KxF8_Is)
+
 ## 主な機能
 
 - **専用プロフィール投稿タイプ**: 管理画面から氏名・肩書・経歴・実績などを 1 ページに集約して作成・管理できます。
